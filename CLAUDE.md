@@ -13,16 +13,34 @@ npm run dev      # dev server at http://localhost:3000
 npm run build    # production build
 npm run start    # serve the production build
 npm run lint     # ESLint (flat config, core-web-vitals + typescript)
+npx eslint app   # lint only the real app
 
 # Type-check; typegen first, because route types such as LayoutProps are generated
 npx --no-install next typegen && npx --no-install tsc --noEmit
 ```
 
+`npm run lint` currently fails with errors that all come from `.resources/templates/*.jsx` (prototype files relying on browser globals), not from the app.
+
 No test runner is configured. Run commands from the repo root: `next typegen` writes a `.next/` folder into whatever directory it runs in.
 
 ## Architecture
 
-Next.js 16 App Router, React 19, TypeScript (strict) and Tailwind CSS 4. The app is still the unmodified `create-next-app` template: a single route (`app/page.tsx`) under the root layout. There is no `src/` directory; `@/*` maps to the repo root.
+Next.js 16 App Router, React 19, TypeScript (strict) and Tailwind CSS 4. The app code is still the unmodified `create-next-app` template: a single route (`app/page.tsx`) under the root layout. There is no `src/` directory; `@/*` maps to the repo root.
+
+### Product spec and prototype
+
+Arcade Vault is a retro arcade game portal. Two sources define what to build:
+
+- `README.md` is the product spec (screens, visual direction, interactions), not setup docs. All UI text must be in Spanish.
+- `.resources/templates/` is a reference prototype: React 18 UMD + in-browser Babel, loaded by `Arcade Vault.html`. The app does not import it. Files share code through `window.*` globals and script order, so port them to modules rather than copying them.
+
+How the prototype fits together:
+
+- `app.jsx` holds the shell: a `route` object (`{ name, id }`) serialized in `location.hash`, passed down with a `navigate` prop. Screens: `biblioteca`, `detalle`, `player`, `auth`, `salon`. Player and detail take a game `id`.
+- `data.jsx` holds the mock data: `GAMES`, `CATS`, and `seededScores()`, which generates deterministic fake leaderboards.
+- `styles.css` holds the theme: neon palette and font variables in `:root`, the background layers (`.av-bg`, `.av-noise`), and pure-CSS cover art. A game's `cover` field is the class name of its art (e.g. `cover-bricks`).
+- State lives in `localStorage`: `av_user` (session) and `av_scores` (saved scores). Leaderboards never read `av_scores`.
+- Login is fake (any input is accepted), and `reproductor.jsx` runs no real game: the score rises on a timer. The spec calls for a sandboxed iframe or canvas that loads external HTML games.
 
 ### Rendering and caching (`next.config.ts`)
 
