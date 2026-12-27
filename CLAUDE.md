@@ -9,13 +9,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npx eslint app components lib   # lint only the real app
-
 # Type-check; typegen first, because route types such as LayoutProps are generated
 npx --no-install next typegen && npx --no-install tsc --noEmit
 ```
-
-`npm run lint` currently fails with errors that all come from `.resources/templates/*.jsx` (prototype files relying on browser globals), not from the app.
 
 No test runner is configured. Run commands from the repo root: `next typegen` writes a `.next/` folder into whatever directory it runs in.
 
@@ -31,18 +27,10 @@ Every screen of the prototype is ported, visuals only (`specs/01-mvp-pantallas-v
 
 ### Product spec and prototype
 
-Arcade Vault is a retro arcade game portal. Two sources define what to build:
+<!-- Claude Touch This: prototype removed from the repo after the port -->
+`README.md` is the product spec (screens, visual direction, interactions), not setup docs. All UI text must be in Spanish. It still asks for things no spec covers yet, such as a sandboxed iframe or canvas that loads external HTML games.
 
-- `README.md` is the product spec (screens, visual direction, interactions), not setup docs. All UI text must be in Spanish.
-- `.resources/templates/` is a reference prototype: React 18 UMD + in-browser Babel, loaded by `Arcade Vault.html`. The app does not import it. Files share code through `window.*` globals and script order, so port them to modules rather than copying them.
-
-How the prototype fits together:
-
-- `app.jsx` holds the shell: a `route` object (`{ name, id }`) serialized in `location.hash`, passed down with a `navigate` prop. Screens: `biblioteca`, `detalle`, `player`, `auth`, `salon`. Player and detail take a game `id`.
-- `data.jsx` holds the mock data: `GAMES`, `CATS`, and `seededScores()`, which generates deterministic fake leaderboards.
-- `styles.css` holds the theme: neon palette and font variables in `:root`, the background layers (`.av-bg`, `.av-noise`), and pure-CSS cover art. A game's `cover` field is the class name of its art (e.g. `cover-bricks`).
-- State lives in `localStorage`: `av_user` (session) and `av_scores` (saved scores). Leaderboards never read `av_scores`.
-- Login is fake (any input is accepted), and `reproductor.jsx` runs no real game: the score rises on a timer. The spec calls for a sandboxed iframe or canvas that loads external HTML games.
+The original prototype was deleted after the port. It is archived in the `template-resources` branch, under `.resources/templates/`; read a file with `git show origin/template-resources:.resources/templates/app.jsx` (in Git Bash, prefix it with `MSYS_NO_PATHCONV=1`). Where it differs from `README.md`, SPEC 01 follows the prototype.
 
 ### Rendering and caching (`next.config.ts`)
 
