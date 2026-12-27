@@ -101,55 +101,55 @@ Antes de cada paso, leer la guía correspondiente en `node_modules/next/dist/doc
 
 **General**
 
-- [ ] `npm run build` termina sin errores.
-- [ ] `npx eslint app components lib` termina sin errores.
-- [ ] `npx --no-install next typegen && npx --no-install tsc --noEmit` termina sin errores.
-- [ ] Ninguna pantalla muestra errores en la consola, incluidos los de hidratación, con y sin sesión.
-- [ ] Todo el texto visible está en español, salvo la marca y los textos literales del prototipo.
-- [ ] A 375 px de ancho, ninguna pantalla tiene scroll horizontal.
-- [ ] Ningún archivo de la app importa algo de `.resources/`.
+- [x] `npm run build` termina sin errores.
+- [x] `npx eslint app components lib` termina sin errores.
+- [x] `npx --no-install next typegen && npx --no-install tsc --noEmit` termina sin errores.
+- [x] Ninguna pantalla muestra errores en la consola, incluidos los de hidratación, con y sin sesión.
+- [x] Todo el texto visible está en español, salvo la marca y los textos literales del prototipo.
+- [x] A 375 px de ancho, ninguna pantalla tiene scroll horizontal.
+- [x] Ningún archivo de la app importa algo de `.resources/`.
 
 **Navegación**
 
-- [ ] "Biblioteca" aparece activa en `/`, `/juego/caida` y `/juego/caida/jugar`.
-- [ ] "Salón de la Fama" aparece activa en `/salon`.
-- [ ] Con 840 px o menos, el botón ≡ abre el panel. Tocar el fondo o un enlace lo cierra.
-- [ ] Con solo teclado se puede ir de `/` al detalle de un juego y luego al reproductor.
+- [x] "Biblioteca" aparece activa en `/`, `/juego/caida` y `/juego/caida/jugar`.
+- [x] "Salón de la Fama" aparece activa en `/salon`.
+- [x] Con 840 px o menos, el botón ≡ abre el panel. Tocar el fondo o un enlace lo cierra.
+- [x] Con solo teclado se puede ir de `/` al detalle de un juego y luego al reproductor.
 
 **Biblioteca**
 
-- [ ] Sin filtros se ven 8 tarjetas.
-- [ ] El filtro ARCADE deja 4 tarjetas, SHOOTER deja 2, PUZZLE deja 1 y VERSUS deja 1.
-- [ ] Buscar `zzz` muestra NO HAY RESULTADOS.
-- [ ] Al volver desde un detalle con el botón atrás, la búsqueda y la categoría siguen puestas.
+- [x] Sin filtros se ven 8 tarjetas.
+- [x] El filtro ARCADE deja 4 tarjetas, SHOOTER deja 2, PUZZLE deja 1 y VERSUS deja 1.
+- [x] Buscar `zzz` muestra NO HAY RESULTADOS.
+- [x] Al volver desde un detalle con el botón atrás, la búsqueda y la categoría siguen puestas.
 
 **Detalle**
 
-- [ ] `/juego/caida` muestra portada, descripción, estadísticas y 10 puntuaciones.
-- [ ] JUGAR AHORA lleva a `/juego/caida/jugar`, y VOLVER AL VAULT lleva a `/`.
-- [ ] `/juego/xyz` y `/juego/xyz/jugar` muestran la página 404 con tema.
+- [x] `/juego/caida` muestra portada, descripción, estadísticas y 10 puntuaciones.
+- [x] JUGAR AHORA lleva a `/juego/caida/jugar`, y VOLVER AL VAULT lleva a `/`.
+- [x] `/juego/xyz` y `/juego/xyz/jugar` muestran la página 404 con tema.
 
 **Reproductor**
 
-- [ ] La puntuación sube sola. PAUSA la detiene y muestra EN PAUSA. REANUDAR la continúa.
-- [ ] FIN abre el modal con la puntuación final, y la puntuación deja de subir.
-- [ ] GUARDAR PUNTUACIÓN agrega un elemento a `av_scores` y muestra PUNTUACIÓN GUARDADA.
-- [ ] JUGAR DE NUEVO cierra el modal y reinicia puntuación, vidas y nivel.
-- [ ] Salir y volver a entrar empieza una partida nueva, sin pausa ni modal.
-- [ ] Sin sesión, el jugador se llama INVITADO.
+- [x] La puntuación sube sola. PAUSA la detiene y muestra EN PAUSA. REANUDAR la continúa.
+- [x] FIN abre el modal con la puntuación final, y la puntuación deja de subir.
+- [x] GUARDAR PUNTUACIÓN agrega un elemento a `av_scores` y muestra PUNTUACIÓN GUARDADA.
+- [x] JUGAR DE NUEVO cierra el modal y reinicia puntuación, vidas y nivel.
+- [x] Salir y volver a entrar empieza una partida nueva, sin pausa ni modal.
+- [x] Sin sesión, el jugador se llama INVITADO.
 
 **Acceso**
 
-- [ ] CREAR CUENTA muestra el campo Correo electrónico, e INICIAR SESIÓN lo oculta.
-- [ ] Entrar con usuario `px_kai` lleva a `/` y la nav muestra `PX_KAI`.
-- [ ] Recargar conserva la sesión. Pulsar el nombre en la nav la cierra.
-- [ ] JUGAR COMO INVITADO lleva a `/` sin sesión.
-- [ ] Al volver a `/acceso`, los campos están vacíos.
+- [x] CREAR CUENTA muestra el campo Correo electrónico, e INICIAR SESIÓN lo oculta.
+- [x] Entrar con usuario `px_kai` lleva a `/` y la nav muestra `PX_KAI`.
+- [x] Recargar conserva la sesión. Pulsar el nombre en la nav la cierra.
+- [x] JUGAR COMO INVITADO lleva a `/` sin sesión.
+- [x] Al volver a `/acceso`, los campos están vacíos.
 
 **Salón de la Fama**
 
-- [ ] Se ven 8 pestañas, el podio de 3 y una tabla de 12 filas.
-- [ ] Con sesión aparece la fila TU MEJOR MARCA EN más el título del juego. Sin sesión no aparece.
+- [x] Se ven 8 pestañas, el podio de 3 y una tabla de 12 filas.
+- [x] Con sesión aparece la fila TU MEJOR MARCA EN más el título del juego. Sin sesión no aparece.
 
 ## Decisiones
 
