@@ -18,19 +18,22 @@ No test runner is configured. Run commands from the repo root: `next typegen` wr
 ## Architecture
 
 <!-- Claude Touch This: refreshed after SPEC 01 -->
-Every screen of the prototype is ported, visuals only (`specs/01-mvp-pantallas-visuales.md`). No game is playable: the player's score goes up on a timer.
+Every screen of both prototypes is ported, visuals only (`specs/01-mvp-pantallas-visuales.md`, and `specs/02-inicio-y-acerca-de.md` for the landing and about pages). SPEC 02 wins where they differ: the library is no longer at `/`. No game is playable: the player's score goes up on a timer.
 
-- `app/` holds thin routes: `/`, `/juego/[id]`, `/juego/[id]/jugar`, `/acceso`, `/salon`, plus a themed `not-found.tsx`. Screens live in `components/`, except the detail screen, which is a Server Component inside its route.
-- `lib/games.ts` and `lib/scores.ts` hold the mock data. `lib/session.ts` is the only module that touches `localStorage`: fake login (`av_user`) and saved scores (`av_scores`), which no leaderboard reads.
-- Library and hall of fame keep their state on navigation on purpose. The player and the auth form reset theirs in a `useLayoutEffect` cleanup, because hidden routes are not unmounted.
-- Read `params` inside `<Suspense>`, even with `generateStaticParams`; otherwise `next dev` logs an error.
+- `app/` holds thin routes: `/` (landing), `/biblioteca`, `/juego/[id]`, `/juego/[id]/jugar`, `/acceso`, `/salon`, `/acerca`, plus a themed `not-found.tsx`. Screens live in `components/`, except the detail and about screens, which are Server Components inside their routes. "Back" links go to `/biblioteca`, not `/`.
+- `/acceso?modo=registro` opens the sign up tab.
+- `lib/games.ts`, `lib/scores.ts` and `lib/activity.ts` (landing activity) hold the mock data. `lib/session.ts` is the only module that touches `localStorage`: fake login (`av_user`) and saved scores (`av_scores`), which no leaderboard reads.
+- Library and hall of fame keep their state on navigation on purpose. The player, the auth form and the contact form reset theirs in a `useLayoutEffect` cleanup, because hidden routes are not unmounted.
+- The contact form is simulated: it sends and stores nothing.
+- `components/Reveal.tsx` shows a block on scroll. Its hiding rule in `app/globals.css` only applies with JavaScript on and without reduced motion.
+- Read `params` and `searchParams` inside `<Suspense>`, even with `generateStaticParams`; otherwise `next dev` logs an error.
 
 ### Product spec and prototype
 
 <!-- Claude Touch This: prototype removed from the repo after the port -->
 `README.md` is the product spec (screens, visual direction, interactions), not setup docs. All UI text must be in Spanish. It still asks for things no spec covers yet, such as a sandboxed iframe or canvas that loads external HTML games.
 
-The original prototype was deleted after the port. It is archived in the `template-resources` branch, under `.resources/templates/`; read a file with `git show origin/template-resources:.resources/templates/app.jsx` (in Git Bash, prefix it with `MSYS_NO_PATHCONV=1`). Where it differs from `README.md`, SPEC 01 follows the prototype.
+The landing and about prototype is in `.resources/home-about/`; never import from it. The original prototype was deleted after the port. It is archived in the `template-resources` branch, under `.resources/templates/`; read a file with `git show origin/template-resources:.resources/templates/app.jsx` (in Git Bash, prefix it with `MSYS_NO_PATHCONV=1`). Where it differs from `README.md`, SPEC 01 follows the prototype.
 
 ### Rendering and caching (`next.config.ts`)
 
@@ -49,4 +52,4 @@ Relevant docs, under `node_modules/next/dist/docs/app/`: `getting-started/cachin
 
 Tailwind 4 runs through the `@tailwindcss/turbopack` loader declared in `next.config.ts`, not PostCSS. There is no `tailwind.config.*`: theme tokens live in `app/globals.css` under `@theme inline`, backed by the neon palette in `:root` (dark only). Preflight is deliberately not imported: its reset would change the prototype's headings and margins. Prototype rules sit in `@layer components` so utilities can override them. Fonts load in `app/layout.tsx` and map to `font-pixel` / `font-mono`.
 
-Do not name keyframes `spin`, `ping`, `pulse` or `bounce`: Tailwind's own win over them. Several prototype styles overflow at 375 px, so check that width on every screen. <!-- Claude Touch This -->
+Do not name keyframes `spin`, `ping`, `pulse` or `bounce`: Tailwind's own win over them. Several prototype styles overflow at 375 px, so check that width on every screen. The navbar is tight too: check it at 841 px, with and without a session. <!-- Claude Touch This -->

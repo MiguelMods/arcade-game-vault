@@ -32,9 +32,11 @@ export function NavBar({ pathname }: { pathname?: string }) {
     "aria-current": pathname === href ? ("page" as const) : undefined,
     onClick: close,
   });
+  const homeLink = linkProps("/", pathname === "/");
   // The library stays active while browsing or playing a game
-  const libraryLink = linkProps("/", pathname === "/" || !!pathname?.startsWith("/juego/"));
+  const libraryLink = linkProps("/biblioteca", pathname === "/biblioteca" || !!pathname?.startsWith("/juego/"));
   const hallLink = linkProps("/salon", pathname === "/salon");
+  const aboutLink = linkProps("/acerca", pathname === "/acerca");
   const authLink = linkProps("/acceso", pathname === "/acceso");
 
   return (
@@ -47,8 +49,10 @@ export function NavBar({ pathname }: { pathname?: string }) {
           </div>
         </Link>
         <div className="links">
+          <Link {...homeLink}>Inicio</Link>
           <Link {...libraryLink}>Biblioteca</Link>
           <Link {...hallLink}>Salón de la Fama</Link>
+          <Link {...aboutLink}>Acerca de</Link>
         </div>
         <div className="spacer"></div>
         <div className="coin-counter">
@@ -81,8 +85,10 @@ export function NavBar({ pathname }: { pathname?: string }) {
         <div className="pixel neon-cyan" style={{ fontSize: 11, marginBottom: 16 }}>
           MENÚ
         </div>
+        <Link {...homeLink}>Inicio</Link>
         <Link {...libraryLink}>Biblioteca</Link>
         <Link {...hallLink}>Salón de la Fama</Link>
+        <Link {...aboutLink}>Acerca de</Link>
         <Link {...authLink}>{user ? "Cuenta" : "Iniciar Sesión"}</Link>
         <div style={{ flex: 1 }}></div>
         <div className="pixel" style={{ fontSize: 9, color: "var(--ink-faint)", letterSpacing: "0.16em" }}>

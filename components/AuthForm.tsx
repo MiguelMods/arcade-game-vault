@@ -7,10 +7,10 @@ import { signIn, signOut } from "@/lib/session";
 
 type AuthTab = "signIn" | "signUp";
 
-export function AuthForm() {
+export function AuthForm({ initialTab }: { initialTab: AuthTab }) {
   const router = useRouter();
   const fieldId = useId();
-  const [tab, setTab] = useState<AuthTab>("signIn");
+  const [tab, setTab] = useState<AuthTab>(initialTab);
   const [userName, setUserName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -18,23 +18,23 @@ export function AuthForm() {
   // The page is hidden, not unmounted, on navigation: clear what was typed
   useLayoutEffect(() => {
     return () => {
-      setTab("signIn");
+      setTab(initialTab);
       setUserName("");
       setEmail("");
       setPassword("");
     };
-  }, []);
+  }, [initialTab]);
 
   // A real backend would check the credentials here
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     signIn(userName);
-    router.push("/");
+    router.push("/biblioteca");
   };
 
   const handleGuest = () => {
     signOut();
-    router.push("/");
+    router.push("/biblioteca");
   };
 
   return (

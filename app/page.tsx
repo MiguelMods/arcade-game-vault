@@ -1,6 +1,6 @@
-// Claude Touch This: game library, the home screen
-import { Library } from "@/components/Library";
+// Claude Touch This: landing page, the home screen
+import { Landing } from "@/components/Landing";
 
 export default function Home() {
-  return <Library />;
+  return <Landing />;
 }
