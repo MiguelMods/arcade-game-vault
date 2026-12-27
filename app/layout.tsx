@@ -1,6 +1,9 @@
-// Claude Touch This: arcade theme fonts and background layers
+// Claude Touch This: arcade theme fonts, background layers, navbar and footer
 import type { Metadata } from "next";
 import { Courier_Prime, JetBrains_Mono, Press_Start_2P } from "next/font/google";
+import { Suspense } from "react";
+import { Footer } from "@/components/Footer";
+import { Nav, NavBar } from "@/components/Nav";
 import "./globals.css";
 
 // adjustFontFallback is off so the fallback order in globals.css is respected
@@ -42,7 +45,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="av-bg" />
         <div className="av-noise" />
         <div id="root">
+          <Suspense fallback={<NavBar />}>
+            <Nav />
+          </Suspense>
           <main className="av-main">{children}</main>
+          <Footer />
         </div>
       </body>
     </html>
