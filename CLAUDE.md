@@ -9,10 +9,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm run dev      # dev server at http://localhost:3000
-npm run build    # production build
-npm run start    # serve the production build
-npm run lint     # ESLint (flat config, core-web-vitals + typescript)
 npx eslint app   # lint only the real app
 
 # Type-check; typegen first, because route types such as LayoutProps are generated
@@ -25,7 +21,8 @@ No test runner is configured. Run commands from the repo root: `next typegen` wr
 
 ## Architecture
 
-Next.js 16 App Router, React 19, TypeScript (strict) and Tailwind CSS 4. The app code is still the unmodified `create-next-app` template: a single route (`app/page.tsx`) under the root layout. There is no `src/` directory; `@/*` maps to the repo root.
+<!-- Claude Touch This: refreshed after the theme port -->
+The global theme is already ported from the prototype's `styles.css`. `app/page.tsx` is only a temporary hero; no product screen exists yet.
 
 ### Product spec and prototype
 
@@ -57,4 +54,4 @@ Relevant docs, under `node_modules/next/dist/docs/app/`: `getting-started/cachin
 
 ### Styling
 
-Tailwind 4 runs through the `@tailwindcss/turbopack` loader declared in `next.config.ts`, not PostCSS. There is no `tailwind.config.*`: theme tokens live in `app/globals.css` under `@theme inline`, backed by CSS variables that switch with `prefers-color-scheme`. The Geist fonts are exposed as CSS variables in `app/layout.tsx` and mapped to `font-sans` / `font-mono` in that same `@theme` block.
+Tailwind 4 runs through the `@tailwindcss/turbopack` loader declared in `next.config.ts`, not PostCSS. There is no `tailwind.config.*`: theme tokens live in `app/globals.css` under `@theme inline`, backed by the neon palette in `:root` (dark only). Preflight is deliberately not imported: its reset would change the prototype's headings and margins. Prototype rules sit in `@layer components` so utilities can override them. Fonts load in `app/layout.tsx` and map to `font-pixel` / `font-mono`. <!-- Claude Touch This -->
