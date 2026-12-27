@@ -1,6 +1,6 @@
 # SPEC 01 — MVP visual de Arcade Vault
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** Ninguno
 > **Fecha:** 2026-12-27
 > **Objetivo:** Portar a Next.js todas las pantallas del prototipo `.resources/templates/`, con su navegación y sus estados visuales, sin implementar ningún juego.
@@ -12,13 +12,13 @@
 - Barra de navegación, menú móvil y pie de página, comunes a todas las rutas.
 - Cinco pantallas, en estas rutas:
 
-| Ruta                | Pantalla                 | Origen en `.resources/templates/` |
-| ------------------- | ------------------------ | --------------------------------- |
-| `/`                 | Biblioteca               | `biblioteca.jsx`                  |
-| `/juego/[id]`       | Detalle del juego        | `detalle.jsx`                     |
-| `/juego/[id]/jugar` | Reproductor simulado     | `reproductor.jsx`                 |
+| Ruta                | Pantalla                  | Origen en `.resources/templates/` |
+| ------------------- | ------------------------- | --------------------------------- |
+| `/`                 | Biblioteca                | `biblioteca.jsx`                  |
+| `/juego/[id]`       | Detalle del juego         | `detalle.jsx`                     |
+| `/juego/[id]/jugar` | Reproductor simulado      | `reproductor.jsx`                 |
 | `/acceso`           | Iniciar sesión / registro | `auth.jsx`                        |
-| `/salon`            | Salón de la Fama         | `salon.jsx`                       |
+| `/salon`            | Salón de la Fama          | `salon.jsx`                       |
 
 - Página 404 con el tema neón. Es la única pantalla que no viene del prototipo.
 - Datos de prueba: los 8 juegos, las categorías y las tablas falsas deterministas.
@@ -54,11 +54,21 @@ export type Game = {
 };
 
 // lib/scores.ts
-export type ScoreRow = { rank: number; name: string; score: number; date: string };
+export type ScoreRow = {
+  rank: number;
+  name: string;
+  score: number;
+  date: string;
+};
 
 // lib/session.ts
 export type SessionUser = { name: string };
-export type SavedScore = { game: string; score: number; name: string; at: number };
+export type SavedScore = {
+  game: string;
+  score: number;
+  name: string;
+  at: number;
+};
 ```
 
 Convenciones:
@@ -158,13 +168,13 @@ Antes de cada paso, leer la guía correspondiente en `node_modules/next/dist/doc
 
 ## Riesgos
 
-| Riesgo                                                              | Mitigación                                                                                                     |
-| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| El servidor no conoce `av_user`, y eso puede romper la hidratación. | `useSyncExternalStore` con valor `null` en el servidor. El nombre aparece después de hidratar.                 |
-| `localStorage` bloqueado o con datos inválidos.                     | Leer y escribir con `try/catch`. La app sigue, sin guardar.                                                    |
-| `cacheComponents` cambia cómo se leen los `params`.                 | `generateStaticParams()` con los 8 ids. Seguir `dynamic-routes.md` y `optimizing-prefetching.md`.              |
-| Un id inexistente puede responder con estado HTTP 200.              | Se acepta. El criterio es que se vea la página 404.                                                            |
-| Un enlace no hereda el aspecto del `<div>` original.                | Comparar cada pantalla con `Arcade Vault.html` abierto al lado.                                                |
+| Riesgo                                                              | Mitigación                                                                                        |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| El servidor no conoce `av_user`, y eso puede romper la hidratación. | `useSyncExternalStore` con valor `null` en el servidor. El nombre aparece después de hidratar.    |
+| `localStorage` bloqueado o con datos inválidos.                     | Leer y escribir con `try/catch`. La app sigue, sin guardar.                                       |
+| `cacheComponents` cambia cómo se leen los `params`.                 | `generateStaticParams()` con los 8 ids. Seguir `dynamic-routes.md` y `optimizing-prefetching.md`. |
+| Un id inexistente puede responder con estado HTTP 200.              | Se acepta. El criterio es que se vea la página 404.                                               |
+| Un enlace no hereda el aspecto del `<div>` original.                | Comparar cada pantalla con `Arcade Vault.html` abierto al lado.                                   |
 
 ## Lo que **no** está en este spec
 
