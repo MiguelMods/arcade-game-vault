@@ -79,56 +79,56 @@ Antes de cada paso, leer la guía correspondiente en `node_modules/next/dist/doc
 
 **General**
 
-- [ ] `npm run build` termina sin errores.
-- [ ] `npx eslint app components lib` termina sin errores.
-- [ ] `npx --no-install next typegen && npx --no-install tsc --noEmit` termina sin errores.
-- [ ] `/`, `/biblioteca`, `/acerca` y `/acceso?modo=registro` no muestran errores en la consola, con y sin sesión.
-- [ ] A 375 px de ancho, `/`, `/biblioteca` y `/acerca` no tienen scroll horizontal.
-- [ ] A 841 px de ancho, la nav con cuatro enlaces no se desborda, con y sin sesión.
-- [ ] Ningún archivo de la app importa algo de `.resources/`.
-- [ ] `app/globals.css` no contiene estilos del GAMEPAD ni un keyframe llamado `bounce`.
+- [x] `npm run build` termina sin errores.
+- [x] `npx eslint app components lib` termina sin errores.
+- [x] `npx --no-install next typegen && npx --no-install tsc --noEmit` termina sin errores.
+- [x] `/`, `/biblioteca`, `/acerca` y `/acceso?modo=registro` no muestran errores en la consola, con y sin sesión.
+- [x] A 375 px de ancho, `/`, `/biblioteca` y `/acerca` no tienen scroll horizontal.
+- [x] A 841 px de ancho, la nav con cuatro enlaces no se desborda, con y sin sesión.
+- [x] Ningún archivo de la app importa algo de `.resources/`.
+- [x] `app/globals.css` no contiene estilos del GAMEPAD ni un keyframe llamado `bounce`.
 
 **Navegación**
 
-- [ ] La nav y el menú móvil muestran Inicio, Biblioteca, Salón de la Fama y Acerca de, en ese orden.
-- [ ] Inicio aparece activo solo en `/`, y Acerca de solo en `/acerca`.
-- [ ] Biblioteca aparece activa en `/biblioteca`, `/juego/caida` y `/juego/caida/jugar`, y no en `/`.
-- [ ] El logo lleva a `/`.
-- [ ] VOLVER AL VAULT (detalle, 404 y modal de fin) y VOLVER A LA BIBLIOTECA (Salón) llevan a `/biblioteca`.
-- [ ] Entrar, crear cuenta y JUGAR COMO INVITADO en `/acceso` llevan a `/biblioteca`.
-- [ ] Al volver a `/biblioteca` desde un detalle con el botón atrás, la búsqueda y la categoría siguen puestas.
+- [x] La nav y el menú móvil muestran Inicio, Biblioteca, Salón de la Fama y Acerca de, en ese orden.
+- [x] Inicio aparece activo solo en `/`, y Acerca de solo en `/acerca`.
+- [x] Biblioteca aparece activa en `/biblioteca`, `/juego/caida` y `/juego/caida/jugar`, y no en `/`.
+- [x] El logo lleva a `/`.
+- [x] VOLVER AL VAULT (detalle, 404 y modal de fin) y VOLVER A LA BIBLIOTECA (Salón) llevan a `/biblioteca`.
+- [x] Entrar, crear cuenta y JUGAR COMO INVITADO en `/acceso` llevan a `/biblioteca`.
+- [x] Al volver a `/biblioteca` desde un detalle con el botón atrás, la búsqueda y la categoría siguen puestas.
 
 **Inicio**
 
-- [ ] Se ven, en orden: hero, sección 01, sección 02, estadísticas, sección 03, sección 04 y cierre.
-- [ ] La sección 02 muestra 6 juegos, y cada uno lleva a su detalle.
-- [ ] La estadística de juegos muestra `8`, no `12+`.
-- [ ] Últimas puntuaciones tiene 7 filas y Top jugadores tiene 5.
-- [ ] EXPLORAR JUEGOS, VER TODOS LOS JUEGOS e INSERTAR MONEDA llevan a `/biblioteca`.
-- [ ] VER SALÓN lleva a `/salon`.
-- [ ] Todos los botones y tarjetas se alcanzan y activan solo con teclado.
+- [x] Se ven, en orden: hero, sección 01, sección 02, estadísticas, sección 03, sección 04 y cierre.
+- [x] La sección 02 muestra 6 juegos, y cada uno lleva a su detalle.
+- [x] La estadística de juegos muestra `8`, no `12+`.
+- [x] Últimas puntuaciones tiene 7 filas y Top jugadores tiene 5.
+- [x] EXPLORAR JUEGOS, VER TODOS LOS JUEGOS e INSERTAR MONEDA llevan a `/biblioteca`.
+- [x] VER SALÓN lleva a `/salon`.
+- [x] Todos los botones y tarjetas se alcanzan y activan solo con teclado.
 
 **Acceso**
 
-- [ ] CREAR CUENTA y EMPEZAR GRATIS abren `/acceso` con la pestaña CREAR CUENTA y el campo Correo electrónico visible.
-- [ ] `/acceso` y `/acceso?modo=xyz` abren INICIAR SESIÓN.
-- [ ] En `/acceso?modo=registro`, pulsar Iniciar Sesión en la nav cambia a la pestaña INICIAR SESIÓN.
+- [x] CREAR CUENTA y EMPEZAR GRATIS abren `/acceso` con la pestaña CREAR CUENTA y el campo Correo electrónico visible.
+- [x] `/acceso` y `/acceso?modo=xyz` abren INICIAR SESIÓN.
+- [x] En `/acceso?modo=registro`, pulsar Iniciar Sesión en la nav cambia a la pestaña INICIAR SESIÓN.
 
 **Acerca de**
 
-- [ ] `/acerca` muestra la misión, tres destacados, el divisor y el contacto.
-- [ ] Enviar con un campo vacío, o solo con espacios, sacude la tarjeta y muestra COMPLETA TODOS LOS CAMPOS.
-- [ ] Tras ese error, el foco queda en el primer campo vacío y el texto se anuncia con `role="alert"`.
-- [ ] Enviar con los tres campos llenos muestra la terminal con GRACIAS y el nombre en mayúsculas.
-- [ ] Enviar no hace ninguna petición de red ni escribe en `localStorage`.
-- [ ] ENVIAR OTRO MENSAJE muestra el formulario vacío.
-- [ ] Salir de `/acerca` y volver muestra el formulario vacío, sin error ni terminal.
+- [x] `/acerca` muestra la misión, tres destacados, el divisor y el contacto.
+- [x] Enviar con un campo vacío, o solo con espacios, sacude la tarjeta y muestra COMPLETA TODOS LOS CAMPOS.
+- [x] Tras ese error, el foco queda en el primer campo vacío y el texto se anuncia con `role="alert"`.
+- [x] Enviar con los tres campos llenos muestra la terminal con GRACIAS y el nombre en mayúsculas.
+- [x] Enviar no hace ninguna petición de red ni escribe en `localStorage`.
+- [x] ENVIAR OTRO MENSAJE muestra el formulario vacío.
+- [x] Salir de `/acerca` y volver muestra el formulario vacío, sin error ni terminal.
 
 **Movimiento**
 
-- [ ] Sin JavaScript, todas las secciones de `/` y `/acerca` son visibles.
-- [ ] Con `prefers-reduced-motion: reduce`, todas las secciones de `/` y `/acerca` son visibles y no se animan.
-- [ ] Sin esa preferencia, las secciones aparecen al hacer scroll.
+- [x] Sin JavaScript, todas las secciones de `/` y `/acerca` son visibles.
+- [x] Con `prefers-reduced-motion: reduce`, todas las secciones de `/` y `/acerca` son visibles y no se animan.
+- [x] Sin esa preferencia, las secciones aparecen al hacer scroll.
 
 ## Decisiones
 
