@@ -29,12 +29,12 @@ export function AuthForm() {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     signIn(userName);
-    router.push("/");
+    router.push("/biblioteca");
   };
 
   const handleGuest = () => {
     signOut();
-    router.push("/");
+    router.push("/biblioteca");
   };
 
   return (

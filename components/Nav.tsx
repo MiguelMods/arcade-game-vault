@@ -33,7 +33,7 @@ export function NavBar({ pathname }: { pathname?: string }) {
     onClick: close,
   });
   // The library stays active while browsing or playing a game
-  const libraryLink = linkProps("/", pathname === "/" || !!pathname?.startsWith("/juego/"));
+  const libraryLink = linkProps("/biblioteca", pathname === "/biblioteca" || !!pathname?.startsWith("/juego/"));
   const hallLink = linkProps("/salon", pathname === "/salon");
   const authLink = linkProps("/acceso", pathname === "/acceso");
 
