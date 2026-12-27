@@ -91,7 +91,7 @@ export function Landing() {
             <Link className="btn xl pulse" href="/biblioteca">
               ▶ EXPLORAR JUEGOS
             </Link>
-            <Link className="btn xl magenta" href="/acceso">
+            <Link className="btn xl magenta" href="/acceso?modo=registro">
               ✦ CREAR CUENTA
             </Link>
           </div>
@@ -260,7 +260,7 @@ function PriceCard() {
           <li key={perk}>✔ {perk}</li>
         ))}
       </ul>
-      <Link className="btn xl pulse" style={{ width: "100%" }} href="/acceso">
+      <Link className="btn xl pulse" style={{ width: "100%" }} href="/acceso?modo=registro">
         EMPEZAR GRATIS →
       </Link>
       <div className="pc-foot">No pedimos tarjeta. Nunca lo haremos.</div>
