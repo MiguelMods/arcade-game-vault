@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npx eslint app   # lint only the real app
+npx eslint app components lib   # lint only the real app
 
 # Type-check; typegen first, because route types such as LayoutProps are generated
 npx --no-install next typegen && npx --no-install tsc --noEmit
@@ -21,8 +21,13 @@ No test runner is configured. Run commands from the repo root: `next typegen` wr
 
 ## Architecture
 
-<!-- Claude Touch This: refreshed after the theme port -->
-The global theme is already ported from the prototype's `styles.css`. `app/page.tsx` is only a temporary hero; no product screen exists yet.
+<!-- Claude Touch This: refreshed after SPEC 01 -->
+Every screen of the prototype is ported, visuals only (`specs/01-mvp-pantallas-visuales.md`). No game is playable: the player's score goes up on a timer.
+
+- `app/` holds thin routes: `/`, `/juego/[id]`, `/juego/[id]/jugar`, `/acceso`, `/salon`, plus a themed `not-found.tsx`. Screens live in `components/`, except the detail screen, which is a Server Component inside its route.
+- `lib/games.ts` and `lib/scores.ts` hold the mock data. `lib/session.ts` is the only module that touches `localStorage`: fake login (`av_user`) and saved scores (`av_scores`), which no leaderboard reads.
+- Library and hall of fame keep their state on navigation on purpose. The player and the auth form reset theirs in a `useLayoutEffect` cleanup, because hidden routes are not unmounted.
+- Read `params` inside `<Suspense>`, even with `generateStaticParams`; otherwise `next dev` logs an error.
 
 ### Product spec and prototype
 
@@ -54,4 +59,6 @@ Relevant docs, under `node_modules/next/dist/docs/app/`: `getting-started/cachin
 
 ### Styling
 
-Tailwind 4 runs through the `@tailwindcss/turbopack` loader declared in `next.config.ts`, not PostCSS. There is no `tailwind.config.*`: theme tokens live in `app/globals.css` under `@theme inline`, backed by the neon palette in `:root` (dark only). Preflight is deliberately not imported: its reset would change the prototype's headings and margins. Prototype rules sit in `@layer components` so utilities can override them. Fonts load in `app/layout.tsx` and map to `font-pixel` / `font-mono`. <!-- Claude Touch This -->
+Tailwind 4 runs through the `@tailwindcss/turbopack` loader declared in `next.config.ts`, not PostCSS. There is no `tailwind.config.*`: theme tokens live in `app/globals.css` under `@theme inline`, backed by the neon palette in `:root` (dark only). Preflight is deliberately not imported: its reset would change the prototype's headings and margins. Prototype rules sit in `@layer components` so utilities can override them. Fonts load in `app/layout.tsx` and map to `font-pixel` / `font-mono`.
+
+Do not name keyframes `spin`, `ping`, `pulse` or `bounce`: Tailwind's own win over them. Several prototype styles overflow at 375 px, so check that width on every screen. <!-- Claude Touch This -->
