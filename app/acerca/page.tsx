@@ -1,4 +1,5 @@
 // Claude Touch This: about and contact page ported from the prototype
+import { ContactForm } from "@/components/ContactForm";
 import { HighlightIcon, type HighlightIconKind } from "@/components/PixelIcons";
 import { Reveal } from "@/components/Reveal";
 import type { Game } from "@/lib/games";
@@ -69,6 +70,7 @@ export default function AboutPage() {
               </div>
             </div>
           </div>
+          <ContactForm />
         </div>
       </Reveal>
     </div>
