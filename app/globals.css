@@ -219,6 +219,7 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 480px) {
   .av-nav { gap: 8px; }
   .av-nav .auth-btn { margin-left: 0; }
+  .av-nav .btn { padding-inline: 14px; }
 }
 
 .av-mobile-panel {
@@ -1308,6 +1309,15 @@ a { color: inherit; text-decoration: none; }
 .term-body .dim { color: var(--ink-dim); }
 .term-body .success { margin-top: 12px; color: var(--green); text-shadow: 0 0 6px rgba(0,255,136,0.45); font-weight: 700; white-space: pre-wrap; }
 .term-body .caret { animation: blink 1s steps(1) infinite; }
+
+/* Claude Touch This: the landing and about pages stay still when the user asks for less motion */
+@media (prefers-reduced-motion: reduce) {
+  :is(.home, .about),
+  :is(.home, .about) *,
+  :is(.home, .about) *::before,
+  :is(.home, .about) *::after { animation: none !important; transition: none !important; }
+  .tick-row { opacity: 1; }
+}
 
 /* misc */
 .divider { height: 1px; background: var(--line); margin: 8px 0; }
