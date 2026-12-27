@@ -1,6 +1,6 @@
 # SPEC 02 — Páginas Inicio y Acerca de
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-27
 > **Objetivo:** Portar a Next.js las páginas Inicio y Acerca de del prototipo `.resources/home-about/`, con Inicio en `/` y la Biblioteca movida a `/biblioteca`.
