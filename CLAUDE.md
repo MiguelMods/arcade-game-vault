@@ -18,13 +18,14 @@ No test runner is configured. Run commands from the repo root: `next typegen` wr
 ## Architecture
 
 <!-- Claude Touch This: refreshed after SPEC 01 -->
-Every screen of both prototypes is ported, visuals only (`specs/01-mvp-pantallas-visuales.md`, and `specs/02-inicio-y-acerca-de.md` for the landing and about pages). SPEC 02 wins where they differ: the library is no longer at `/`. No game is playable: the player's score goes up on a timer.
+Every screen of both prototypes is ported, visuals only (`specs/01-mvp-pantallas-visuales.md`, and `specs/02-inicio-y-acerca-de.md` for the landing and about pages). SPEC 02 wins where they differ: the library is no longer at `/`. The contact form is the exception to "visuals only": it sends real email (`specs/03-envio-de-contacto-con-resend.md`, which wins over SPEC 02 on that form). No game is playable: the player's score goes up on a timer.
 
 - `app/` holds thin routes: `/` (landing), `/biblioteca`, `/juego/[id]`, `/juego/[id]/jugar`, `/acceso`, `/salon`, `/acerca`, plus a themed `not-found.tsx`. Screens live in `components/`, except the detail and about screens, which are Server Components inside their routes. "Back" links go to `/biblioteca`, not `/`.
 - `/acceso?modo=registro` opens the sign up tab.
 - `lib/games.ts`, `lib/scores.ts` and `lib/activity.ts` (landing activity) hold the mock data. `lib/session.ts` is the only module that touches `localStorage`: fake login (`av_user`) and saved scores (`av_scores`), which no leaderboard reads.
 - Library and hall of fame keep their state on navigation on purpose. The player, the auth form and the contact form reset theirs in a `useLayoutEffect` cleanup, because hidden routes are not unmounted.
-- The contact form is simulated: it sends and stores nothing.
+- The contact form emails the team through Resend and stores nothing. `components/ContactForm.tsx` calls the Server Action in `app/acerca/actions.ts`; both validate with `lib/contact.ts`. The hidden `website` field is a honeypot: when filled, the action answers `ok: true` without sending.
+- That action needs two server-only variables in `.env.local` (names in `.env.example`): `RESEND_API_KEY` and `CONTACT_TO_EMAIL`. Without them the build passes and the form shows its send error. The test sender only delivers to the owner of the Resend account.
 - `components/Reveal.tsx` shows a block on scroll. Its hiding rule in `app/globals.css` only applies with JavaScript on and without reduced motion.
 - Read `params` and `searchParams` inside `<Suspense>`, even with `generateStaticParams`; otherwise `next dev` logs an error.
 
