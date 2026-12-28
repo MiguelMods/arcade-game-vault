@@ -1,6 +1,6 @@
 # SPEC 03 — Envío de contacto con Resend
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 02
 > **Fecha:** 2026-12-27
 > **Objetivo:** Enviar por correo al equipo, con Resend, cada mensaje del formulario de contacto de `/acerca`.
@@ -102,41 +102,41 @@ Antes de escribir código, leer `forms.md`, `server-actions.md`, `data-security.
 
 **General**
 
-- [ ] `npm run build` termina sin errores, también sin las dos variables definidas.
-- [ ] `npx eslint app components lib` termina sin errores.
-- [ ] `npx --no-install next typegen && npx --no-install tsc --noEmit` termina sin errores.
-- [ ] `/acerca` no muestra errores en la consola al cargar ni al enviar.
-- [ ] A 375 px de ancho, `/acerca` no tiene scroll horizontal, con cada mensaje de error a la vista.
+- [x] `npm run build` termina sin errores, también sin las dos variables definidas.
+- [x] `npx eslint app components lib` termina sin errores.
+- [x] `npx --no-install next typegen && npx --no-install tsc --noEmit` termina sin errores.
+- [x] `/acerca` no muestra errores en la consola al cargar ni al enviar.
+- [x] A 375 px de ancho, `/acerca` no tiene scroll horizontal, con cada mensaje de error a la vista.
 
 **Envío**
 
-- [ ] Un mensaje válido llega a `CONTACT_TO_EMAIL` con nombre, correo y mensaje.
-- [ ] Al pulsar Responder en ese correo, el destinatario es el correo del visitante.
-- [ ] Un mensaje con `<b>hola</b>` llega como texto literal, sin negritas.
-- [ ] Mientras envía, el botón dice ENVIANDO… y no se puede pulsar otra vez.
-- [ ] La terminal con GRACIAS y el nombre aparece solo después de que Resend acepta el correo.
-- [ ] ENVIAR OTRO MENSAJE muestra el formulario vacío.
+- [x] Un mensaje válido llega a `CONTACT_TO_EMAIL` con nombre, correo y mensaje.
+- [x] Al pulsar Responder en ese correo, el destinatario es el correo del visitante.
+- [x] Un mensaje con `<b>hola</b>` llega como texto literal, sin negritas.
+- [x] Mientras envía, el botón dice ENVIANDO… y no se puede pulsar otra vez.
+- [x] La terminal con GRACIAS y el nombre aparece solo después de que Resend acepta el correo.
+- [x] ENVIAR OTRO MENSAJE muestra el formulario vacío.
 
 **Validación**
 
-- [ ] Un campo vacío, o solo con espacios, muestra COMPLETA TODOS LOS CAMPOS y no hace ninguna petición.
-- [ ] El correo `abc` muestra ESCRIBE UN CORREO VÁLIDO, pone el foco en ese campo y no hace ninguna petición.
-- [ ] Los campos no aceptan más de 80, 254 y 2000 caracteres.
-- [ ] Llamar a la acción con datos inválidos, sin pasar por el formulario, devuelve un error y no envía correo.
+- [x] Un campo vacío, o solo con espacios, muestra COMPLETA TODOS LOS CAMPOS y no hace ninguna petición.
+- [x] El correo `abc` muestra ESCRIBE UN CORREO VÁLIDO, pone el foco en ese campo y no hace ninguna petición.
+- [x] Los campos no aceptan más de 80, 254 y 2000 caracteres.
+- [x] Llamar a la acción con datos inválidos, sin pasar por el formulario, devuelve un error y no envía correo.
 
 **Fallos**
 
-- [ ] Con una llave inválida se ve NO SE PUDO ENVIAR. INTENTA DE NUEVO, y los tres campos conservan su texto.
-- [ ] Sin `RESEND_API_KEY` o sin `CONTACT_TO_EMAIL` se ve el mismo error, y el log del servidor nombra la variable que falta.
-- [ ] Sin conexión se ve el mismo error, y se puede reintentar.
-- [ ] Salir de `/acerca` durante el envío y volver muestra el formulario vacío, sin error ni terminal.
+- [x] Con una llave inválida se ve NO SE PUDO ENVIAR. INTENTA DE NUEVO, y los tres campos conservan su texto.
+- [x] Sin `RESEND_API_KEY` o sin `CONTACT_TO_EMAIL` se ve el mismo error, y el log del servidor nombra la variable que falta.
+- [x] Sin conexión se ve el mismo error, y se puede reintentar.
+- [x] Salir de `/acerca` durante el envío y volver muestra el formulario vacío, sin error ni terminal.
 
 **Seguridad**
 
-- [ ] Con el campo trampa lleno se ve la terminal, pero no se envía ningún correo.
-- [ ] El campo trampa no se ve, no recibe foco con Tab y no lo anuncia un lector de pantalla.
-- [ ] Buscar el valor de la llave y del correo de destino en `.next/static` no da resultados.
-- [ ] `.env.local` no aparece en `git status`, y `.env.example` no tiene valores reales.
+- [x] Con el campo trampa lleno se ve la terminal, pero no se envía ningún correo.
+- [x] El campo trampa no se ve, no recibe foco con Tab y no lo anuncia un lector de pantalla.
+- [x] Buscar el valor de la llave y del correo de destino en `.next/static` no da resultados.
+- [x] `.env.local` no aparece en `git status`, y `.env.example` no tiene valores reales.
 
 ## Decisiones
 
