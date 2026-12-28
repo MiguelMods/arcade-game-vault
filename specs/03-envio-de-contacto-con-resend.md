@@ -1,6 +1,6 @@
 # SPEC 03 — Envío de contacto con Resend
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 02
 > **Fecha:** 2026-12-27
 > **Objetivo:** Enviar por correo al equipo, con Resend, cada mensaje del formulario de contacto de `/acerca`.
