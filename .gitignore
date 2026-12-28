@@ -32,6 +32,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# Claude Touch This: the template has no real values, so it is committed
+!.env.example
 
 # vercel
 .vercel
