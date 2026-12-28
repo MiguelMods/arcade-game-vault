@@ -1,4 +1,4 @@
-// Claude Touch This: simulated contact form ported from the prototype, it sends and stores nothing
+// Claude Touch This: contact form ported from the prototype, it emails the team through a Server Action
 "use client";
 
 import { type FormEvent, useId, useLayoutEffect, useRef, useState } from "react";
