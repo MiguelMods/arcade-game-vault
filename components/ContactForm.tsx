@@ -1,8 +1,16 @@
 // Claude Touch This: simulated contact form ported from the prototype, it sends and stores nothing
 "use client";
 
-import { type FormEvent, useId, useLayoutEffect, useState } from "react";
-import { CONTACT_LIMITS, type ContactError, type ContactField, type ContactFields, validateContact } from "@/lib/contact";
+import { type FormEvent, useId, useLayoutEffect, useRef, useState } from "react";
+import { sendContactMessage } from "@/app/acerca/actions";
+import {
+  CONTACT_LIMITS,
+  type ContactError,
+  type ContactField,
+  type ContactFields,
+  type ContactResult,
+  validateContact,
+} from "@/lib/contact";
 
 const EMPTY_FORM: ContactFields = { name: "", email: "", message: "" };
 
@@ -19,8 +27,15 @@ export function ContactForm() {
   const [sentName, setSentName] = useState<string | null>(null);
   const [error, setError] = useState<ContactError | null>(null);
   const [isShaking, setIsShaking] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const honeypotRef = useRef<HTMLInputElement>(null);
+  // Goes up on every reset, so an answer that arrives after one is ignored
+  const resetCount = useRef(0);
 
   const reset = () => {
+    resetCount.current += 1;
+    if (honeypotRef.current) honeypotRef.current.value = "";
+    setIsSending(false);
     setForm(EMPTY_FORM);
     setSentName(null);
     setError(null);
@@ -36,18 +51,39 @@ export function ContactForm() {
     return error !== null && "field" in error && error.field === field;
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const nextError = validateContact(form);
-    if (!nextError) {
-      setSentName(form.name.trim());
-      return;
-    }
+  const showError = (nextError: ContactError, formElement: HTMLFormElement) => {
     setError(nextError);
     setIsShaking(true);
     if (!("field" in nextError)) return;
-    const input = event.currentTarget.elements.namedItem(nextError.field);
+    const input = formElement.elements.namedItem(nextError.field);
     if (input instanceof HTMLElement) input.focus();
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSending) return;
+    const formElement = event.currentTarget;
+    const invalid = validateContact(form);
+    if (invalid) {
+      showError(invalid, formElement);
+      return;
+    }
+
+    const startCount = resetCount.current;
+    setError(null);
+    setIsSending(true);
+    let result: ContactResult;
+    try {
+      result = await sendContactMessage({ ...form, website: honeypotRef.current?.value ?? "" });
+    } catch {
+      // The request itself failed, for example without connection
+      result = { ok: false, error: { kind: "sendFailed" } };
+    }
+    if (resetCount.current !== startCount) return;
+
+    setIsSending(false);
+    if (result.ok) setSentName(form.name.trim());
+    else showError(result.error, formElement);
   };
 
   const fieldProps = (field: ContactField) => ({
@@ -55,6 +91,7 @@ export function ContactForm() {
     name: field,
     value: form[field],
     maxLength: CONTACT_LIMITS[field],
+    readOnly: isSending,
     "aria-invalid": isInvalid(field),
     onChange: (event: { target: { value: string } }) => {
       setForm({ ...form, [field]: event.target.value });
@@ -84,13 +121,18 @@ export function ContactForm() {
             <label htmlFor={`${formId}-message`}>MENSAJE</label>
             <textarea {...fieldProps("message")} rows={5} placeholder="Cuéntanos qué tienes en mente…" />
           </div>
+          {/* Honeypot: only bots fill it. Uncontrolled, to also catch values set without events */}
+          <div className="sr-only" aria-hidden="true">
+            <label htmlFor={`${formId}-website`}>SITIO WEB</label>
+            <input ref={honeypotRef} id={`${formId}-website`} name="website" tabIndex={-1} autoComplete="off" />
+          </div>
           {error && (
             <div className="form-error" role="alert">
               {ERROR_TEXT[error.kind]}
             </div>
           )}
-          <button className="btn xl press" type="submit" style={{ width: "100%" }}>
-            ▶ ENVIAR MENSAJE
+          <button className="btn xl press" type="submit" disabled={isSending} style={{ width: "100%" }}>
+            {isSending ? "ENVIANDO…" : "▶ ENVIAR MENSAJE"}
           </button>
         </>
       ) : (
