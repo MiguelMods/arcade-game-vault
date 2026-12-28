@@ -2,53 +2,63 @@
 "use client";
 
 import { type FormEvent, useId, useLayoutEffect, useState } from "react";
+import { CONTACT_LIMITS, type ContactError, type ContactField, type ContactFields, validateContact } from "@/lib/contact";
 
-const EMPTY_FORM = { name: "", email: "", message: "" };
+const EMPTY_FORM: ContactFields = { name: "", email: "", message: "" };
 
-type FieldName = keyof typeof EMPTY_FORM;
-
-const FIELD_NAMES: FieldName[] = ["name", "email", "message"];
+const ERROR_TEXT: Record<ContactError["kind"], string> = {
+  empty: "COMPLETA TODOS LOS CAMPOS",
+  invalidEmail: "ESCRIBE UN CORREO VÁLIDO",
+  tooLong: "EL TEXTO ES DEMASIADO LARGO",
+  sendFailed: "NO SE PUDO ENVIAR. INTENTA DE NUEVO",
+};
 
 export function ContactForm() {
   const formId = useId();
   const [form, setForm] = useState(EMPTY_FORM);
   const [sentName, setSentName] = useState<string | null>(null);
-  const [hasError, setHasError] = useState(false);
+  const [error, setError] = useState<ContactError | null>(null);
   const [isShaking, setIsShaking] = useState(false);
 
   const reset = () => {
     setForm(EMPTY_FORM);
     setSentName(null);
-    setHasError(false);
+    setError(null);
     setIsShaking(false);
   };
 
   // The page is hidden, not unmounted, on navigation: start clean next time
   useLayoutEffect(() => reset, []);
 
-  const isEmpty = (field: FieldName) => !form[field].trim();
+  // An empty-form error marks every empty field, the others mark only their own
+  const isInvalid = (field: ContactField) => {
+    if (error?.kind === "empty") return !form[field].trim();
+    return error !== null && "field" in error && error.field === field;
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const firstEmpty = FIELD_NAMES.find(isEmpty);
-    if (!firstEmpty) {
+    const nextError = validateContact(form);
+    if (!nextError) {
       setSentName(form.name.trim());
       return;
     }
-    setHasError(true);
+    setError(nextError);
     setIsShaking(true);
-    const input = event.currentTarget.elements.namedItem(firstEmpty);
+    if (!("field" in nextError)) return;
+    const input = event.currentTarget.elements.namedItem(nextError.field);
     if (input instanceof HTMLElement) input.focus();
   };
 
-  const fieldProps = (field: FieldName) => ({
+  const fieldProps = (field: ContactField) => ({
     id: `${formId}-${field}`,
     name: field,
     value: form[field],
-    "aria-invalid": hasError && isEmpty(field),
+    maxLength: CONTACT_LIMITS[field],
+    "aria-invalid": isInvalid(field),
     onChange: (event: { target: { value: string } }) => {
       setForm({ ...form, [field]: event.target.value });
-      setHasError(false);
+      setError(null);
     },
   });
 
@@ -74,9 +84,9 @@ export function ContactForm() {
             <label htmlFor={`${formId}-message`}>MENSAJE</label>
             <textarea {...fieldProps("message")} rows={5} placeholder="Cuéntanos qué tienes en mente…" />
           </div>
-          {hasError && (
+          {error && (
             <div className="form-error" role="alert">
-              COMPLETA TODOS LOS CAMPOS
+              {ERROR_TEXT[error.kind]}
             </div>
           )}
           <button className="btn xl press" type="submit" style={{ width: "100%" }}>
