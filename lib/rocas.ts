@@ -321,3 +321,169 @@ class Particle {
     ctx.restore();
   }
 }
+
+const START_LIVES = 3;
+const MAX_DT = 0.05;
+const RESPAWN_DELAY = 2;
+const SAFE_DISTANCE = 130; // New rocks never appear closer to the center
+const ROCK_POINTS: Record<RockSize, number> = { 1: 100, 2: 50, 3: 20 };
+const TRIPLE_SHOT_TIME = 5;
+const POWER_UP_CHANCE = 0.15;
+const POWER_UP_GUARANTEED_KILLS = 5;
+
+type Point = { x: number; y: number };
+
+const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+const isAlive = (item: { dead: boolean }) => !item.dead;
+
+/** Claude Touch This: one full match. Create a new instance to play again. */
+export class RocasGame {
+  /** Replaced by a new object only when a value changes, so it can be compared by reference. */
+  stats: RocasStats = { score: 0, lives: START_LIVES, level: 1, isOver: false };
+
+  private ship = new Ship();
+  private bullets: Bullet[] = [];
+  private rocks: Rock[] = [];
+  private particles: Particle[] = [];
+  private powerUps: PowerUp[] = [];
+  private respawnTimer = 0;
+  private hasDroppedPowerUp = false;
+  private killsThisLevel = 0;
+
+  constructor() {
+    this.spawnRocks(4);
+  }
+
+  update(dt: number, input: RocasInput) {
+    const step = Math.min(dt, MAX_DT);
+
+    this.particles.forEach((particle) => particle.update(step));
+    this.particles = this.particles.filter(isAlive);
+    if (this.stats.isOver) return;
+
+    this.rocks.forEach((rock) => rock.update(step));
+
+    // As in the original game, bullets and the capsule wait until the ship is back
+    if (this.ship.dead) {
+      this.respawnTimer -= step;
+      if (this.respawnTimer <= 0) this.ship.reset();
+      return;
+    }
+
+    this.ship.update(step, input);
+    this.bullets.forEach((bullet) => bullet.update(step));
+    this.powerUps.forEach((powerUp) => powerUp.update(step));
+    this.bullets = this.bullets.filter(isAlive);
+    this.powerUps = this.powerUps.filter(isAlive);
+
+    this.collectPowerUps();
+    this.hitRocks();
+    this.checkShipCrash();
+    if (this.rocks.length === 0) this.startNextLevel();
+  }
+
+  /** Call once per key press or tap. */
+  shoot() {
+    if (this.stats.isOver) return;
+    this.bullets.push(...this.ship.shoot());
+  }
+
+  draw(ctx: CanvasRenderingContext2D, colors: RocasColors) {
+    ctx.clearRect(0, 0, ROCAS_WIDTH, ROCAS_HEIGHT);
+    this.particles.forEach((particle) => particle.draw(ctx, colors));
+    this.rocks.forEach((rock) => rock.draw(ctx, colors));
+    this.powerUps.forEach((powerUp) => powerUp.draw(ctx, colors));
+    this.bullets.forEach((bullet) => bullet.draw(ctx, colors));
+    this.ship.draw(ctx, colors);
+
+    if (this.ship.tripleShot > 0) {
+      ctx.fillStyle = colors.powerUp;
+      ctx.font = "bold 18px monospace";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(`3X ${this.ship.tripleShot.toFixed(1)}s`, 14, 28);
+    }
+  }
+
+  private spawnRocks(count: number) {
+    const center = { x: ROCAS_WIDTH / 2, y: ROCAS_HEIGHT / 2 };
+    for (let i = 0; i < count; i++) {
+      let position: Point;
+      do {
+        position = { x: rand(0, ROCAS_WIDTH), y: rand(0, ROCAS_HEIGHT) };
+      } while (distance(position, center) < SAFE_DISTANCE);
+      this.rocks.push(new Rock(position.x, position.y, 3));
+    }
+  }
+
+  private startNextLevel() {
+    const level = this.stats.level + 1;
+    this.stats = { ...this.stats, level };
+    this.bullets = [];
+    this.particles = [];
+    this.powerUps = [];
+    this.hasDroppedPowerUp = false;
+    this.killsThisLevel = 0;
+    this.ship.reset();
+    this.spawnRocks(3 + level);
+  }
+
+  private explode(x: number, y: number, count: number) {
+    for (let i = 0; i < count; i++) this.particles.push(new Particle(x, y));
+  }
+
+  private collectPowerUps() {
+    for (const powerUp of this.powerUps) {
+      if (distance(this.ship, powerUp) >= this.ship.radius + powerUp.radius) continue;
+      powerUp.dead = true;
+      this.ship.tripleShot = TRIPLE_SHOT_TIME;
+    }
+    this.powerUps = this.powerUps.filter(isAlive);
+  }
+
+  private hitRocks() {
+    const newRocks: Rock[] = [];
+    let points = 0;
+
+    for (const bullet of this.bullets) {
+      const rock = this.rocks.find((item) => !item.dead && distance(bullet, item) < item.radius);
+      if (!rock) continue;
+      bullet.dead = true;
+      rock.dead = true;
+      points += ROCK_POINTS[rock.size];
+      this.explode(rock.x, rock.y, rock.size * 5);
+      newRocks.push(...rock.split());
+      this.maybeDropPowerUp(rock);
+    }
+
+    if (points === 0) return;
+    this.stats = { ...this.stats, score: this.stats.score + points };
+    this.rocks = [...this.rocks.filter(isAlive), ...newRocks];
+    this.bullets = this.bullets.filter(isAlive);
+  }
+
+  /** One capsule per level: by chance, or for sure on the fifth rock. */
+  private maybeDropPowerUp(rock: Rock) {
+    if (this.hasDroppedPowerUp) return;
+    this.killsThisLevel++;
+    const isGuaranteed = this.killsThisLevel >= POWER_UP_GUARANTEED_KILLS;
+    if (!isGuaranteed && Math.random() >= POWER_UP_CHANCE) return;
+    this.powerUps.push(new PowerUp(rock.x, rock.y));
+    this.hasDroppedPowerUp = true;
+  }
+
+  private checkShipCrash() {
+    if (this.ship.invincible > 0) return;
+    // Rocks are irregular, so their hit circle is a bit smaller than their radius
+    const hasCrashed = this.rocks.some(
+      (rock) => distance(this.ship, rock) < this.ship.radius + rock.radius * 0.82,
+    );
+    if (!hasCrashed) return;
+
+    this.explode(this.ship.x, this.ship.y, 14);
+    this.ship.dead = true;
+    this.respawnTimer = RESPAWN_DELAY;
+    const lives = this.stats.lives - 1;
+    this.stats = { ...this.stats, lives, isOver: lives <= 0 };
+  }
+}
