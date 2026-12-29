@@ -110,7 +110,10 @@ class Rock {
     for (let i = 0; i < vertexCount; i++) {
       const vertexAngle = (i / vertexCount) * Math.PI * 2;
       const distance = this.radius * rand(0.6, 1);
-      this.vertices.push([Math.cos(vertexAngle) * distance, Math.sin(vertexAngle) * distance]);
+      this.vertices.push([
+        Math.cos(vertexAngle) * distance,
+        Math.sin(vertexAngle) * distance,
+      ]);
     }
   }
 
@@ -124,7 +127,10 @@ class Rock {
   split(): Rock[] {
     if (this.size === 1) return [];
     const smallerSize: RockSize = this.size === 3 ? 2 : 1;
-    return [new Rock(this.x, this.y, smallerSize), new Rock(this.x, this.y, smallerSize)];
+    return [
+      new Rock(this.x, this.y, smallerSize),
+      new Rock(this.x, this.y, smallerSize),
+    ];
   }
 
   draw(ctx: CanvasRenderingContext2D, colors: RocasColors) {
@@ -245,8 +251,11 @@ class Ship {
 
     const noseX = this.x + Math.cos(this.angle) * SHIP_NOSE;
     const noseY = this.y + Math.sin(this.angle) * SHIP_NOSE;
-    const offsets = this.tripleShot > 0 ? [-TRIPLE_SPREAD, 0, TRIPLE_SPREAD] : [0];
-    return offsets.map((offset) => new Bullet(noseX, noseY, this.angle + offset));
+    const offsets =
+      this.tripleShot > 0 ? [-TRIPLE_SPREAD, 0, TRIPLE_SPREAD] : [0];
+    return offsets.map(
+      (offset) => new Bullet(noseX, noseY, this.angle + offset),
+    );
   }
 
   draw(ctx: CanvasRenderingContext2D, colors: RocasColors) {
@@ -434,7 +443,8 @@ export class RocasGame {
 
   private collectPowerUps() {
     for (const powerUp of this.powerUps) {
-      if (distance(this.ship, powerUp) >= this.ship.radius + powerUp.radius) continue;
+      if (distance(this.ship, powerUp) >= this.ship.radius + powerUp.radius)
+        continue;
       powerUp.dead = true;
       this.ship.tripleShot = TRIPLE_SHOT_TIME;
     }
@@ -446,7 +456,9 @@ export class RocasGame {
     let points = 0;
 
     for (const bullet of this.bullets) {
-      const rock = this.rocks.find((item) => !item.dead && distance(bullet, item) < item.radius);
+      const rock = this.rocks.find(
+        (item) => !item.dead && distance(bullet, item) < item.radius,
+      );
       if (!rock) continue;
       bullet.dead = true;
       rock.dead = true;
@@ -476,7 +488,8 @@ export class RocasGame {
     if (this.ship.invincible > 0) return;
     // Rocks are irregular, so their hit circle is a bit smaller than their radius
     const hasCrashed = this.rocks.some(
-      (rock) => distance(this.ship, rock) < this.ship.radius + rock.radius * 0.82,
+      (rock) =>
+        distance(this.ship, rock) < this.ship.radius + rock.radius * 0.82,
     );
     if (!hasCrashed) return;
 
