@@ -76,7 +76,7 @@ export const GAMES: Game[] = [
     id: "rocas",
     title: "ROCAS",
     short: "Pulveriza asteroides en gravedad cero.",
-    long: "Tu nave triangular flota en vacío absoluto. Dispara y rota para dividir rocas en fragmentos cada vez más pequeños. Cuidado con los OVNIs en el horizonte.",
+    long: "Tu nave triangular flota en vacío absoluto. Dispara y rota para dividir rocas en fragmentos cada vez más pequeños. Atrapa la cápsula 3X y dispara triple durante unos segundos.", // Claude Touch This: no UFOs in the real game (SPEC 04)
     cat: "SHOOTER",
     cover: "cover-rocas",
     color: "yellow",
