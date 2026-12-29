@@ -1,7 +1,7 @@
 // Claude Touch This: canvas, frame loop and keyboard for ROCAS (SPEC 04). The rules live in lib/rocas.ts
 "use client";
 
-import { useEffect, useRef } from "react";
+import { type ComponentProps, type PointerEvent, type Ref, type RefObject, useEffect, useImperativeHandle, useRef } from "react";
 import {
   ROCAS_HEIGHT,
   ROCAS_WIDTH,
@@ -33,17 +33,33 @@ function readColors(element: Element): RocasColors {
   };
 }
 
+/** Lets the touch buttons, drawn outside the screen, control the match. */
+export type RocasHandle = {
+  setInput: (key: keyof RocasInput, isActive: boolean) => void;
+  shoot: () => void;
+};
+
 type RocasGameProps = {
+  ref?: Ref<RocasHandle>;
   isRunning: boolean;
   /** Called only when a value changes, not on every frame. Must be stable. */
   onStatsChange: (stats: RocasStats) => void;
 };
 
 /** One match. Change its `key` to start another one. */
-export function RocasGame({ isRunning, onStatsChange }: RocasGameProps) {
+export function RocasGame({ ref, isRunning, onStatsChange }: RocasGameProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<RocasEngine | null>(null);
   const inputRef = useRef<RocasInput>(releasedInput());
+
+  useImperativeHandle(ref, () => ({
+    setInput: (key, isActive) => {
+      inputRef.current[key] = isActive && isRunning;
+    },
+    shoot: () => {
+      if (isRunning) engineRef.current?.shoot();
+    },
+  }), [isRunning]);
 
   // Match the canvas resolution to its size on screen. Resizing clears it, so draw again.
   useEffect(() => {
@@ -141,5 +157,77 @@ export function RocasGame({ isRunning, onStatsChange }: RocasGameProps) {
       aria-label="Partida de ROCAS"
       tabIndex={-1}
     />
+  );
+}
+
+const ARROW_ROTATION = { up: 0, right: 90, left: -90 };
+
+/** Claude Touch This: pixel arrow, because the site fonts have no matching arrows. */
+export function PixelArrow({ direction }: { direction: keyof typeof ARROW_ROTATION }) {
+  return (
+    <svg
+      className="pixel-arrow"
+      viewBox="0 0 8 8"
+      style={{ transform: `rotate(${ARROW_ROTATION[direction]}deg)` }}
+      aria-hidden="true"
+    >
+      <path d="M3 2h2v1h1v1h1v1h1v1H0V5h1V4h1V3h1z" fill="currentColor" />
+    </svg>
+  );
+}
+
+type RocasTouchControlsProps = {
+  gameRef: RefObject<RocasHandle | null>;
+  isEnabled: boolean;
+};
+
+type HoldButtonProps = Omit<ComponentProps<"button">, "ref"> & {
+  gameRef: RefObject<RocasHandle | null>;
+  inputKey: keyof RocasInput;
+};
+
+/** Active while the finger is down, even if it slides a bit out of the button. */
+function HoldButton({ gameRef, inputKey, ...buttonProps }: HoldButtonProps) {
+  const handlePress = (event: PointerEvent<HTMLButtonElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    gameRef.current?.setInput(inputKey, true);
+  };
+  const handleRelease = () => gameRef.current?.setInput(inputKey, false);
+
+  return (
+    <button
+      {...buttonProps}
+      onPointerDown={handlePress}
+      onPointerUp={handleRelease}
+      onPointerCancel={handleRelease}
+      onLostPointerCapture={handleRelease}
+    />
+  );
+}
+
+/** Claude Touch This: the four buttons below the screen, shown only on touch devices. */
+export function RocasTouchControls({ gameRef, isEnabled }: RocasTouchControlsProps) {
+  // The keyboard has its own keys, so these buttons never take the focus
+  const shared = { type: "button", tabIndex: -1, disabled: !isEnabled } as const;
+
+  return (
+    <div
+      className="rocas-touch"
+      onMouseDown={(event) => event.preventDefault()}
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      <HoldButton {...shared} gameRef={gameRef} inputKey="left" aria-label="Girar a la izquierda">
+        <PixelArrow direction="left" />
+      </HoldButton>
+      <HoldButton {...shared} gameRef={gameRef} inputKey="right" aria-label="Girar a la derecha">
+        <PixelArrow direction="right" />
+      </HoldButton>
+      <HoldButton {...shared} gameRef={gameRef} inputKey="thrust" className="action">
+        PROPULSAR
+      </HoldButton>
+      <button {...shared} onPointerDown={() => gameRef.current?.shoot()} className="action">
+        DISPARAR
+      </button>
+    </div>
   );
 }

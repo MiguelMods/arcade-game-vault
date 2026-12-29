@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { RocasGame } from "@/components/RocasGame";
+import { PixelArrow, RocasGame, type RocasHandle, RocasTouchControls } from "@/components/RocasGame";
 import type { Game } from "@/lib/games";
 import type { RocasStats } from "@/lib/rocas";
 import { saveScore, useSession } from "@/lib/session";
@@ -17,8 +17,24 @@ const MAX_NAME_LENGTH = 10;
 type PlayerPhase = "ready" | "playing" | "paused" | "over";
 
 const ROCAS_CONTROLS = [
-  { keys: "← →", action: "Girar" },
-  { keys: "↑", action: "Propulsar" },
+  {
+    keys: (
+      <>
+        <span className="sr-only">Flechas izquierda y derecha</span>
+        <PixelArrow direction="left" /> <PixelArrow direction="right" />
+      </>
+    ),
+    action: "Girar",
+  },
+  {
+    keys: (
+      <>
+        <span className="sr-only">Flecha arriba</span>
+        <PixelArrow direction="up" />
+      </>
+    ),
+    action: "Propulsar",
+  },
   { keys: "ESPACIO", action: "Disparar" },
   { keys: "P / ESC", action: "Pausar" },
 ];
@@ -36,6 +52,7 @@ export function GamePlayer({ game }: { game: Game }) {
   const [saved, setSaved] = useState(false);
   const [typedName, setTypedName] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
+  const rocasRef = useRef<RocasHandle>(null);
   const playerName = typedName ?? user?.name ?? "INVITADO";
   const { score, lives, level } = isRocas
     ? rocasStats
@@ -154,11 +171,12 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       </div>
 
-      <div className="crt">
+      <div className={isRocas ? "crt crt-rocas" : "crt"}>
         <div className="crt-screen">
           {isRocas ? (
             <RocasGame
               key={matchId}
+              ref={rocasRef}
               isRunning={phase === "playing"}
               onStatsChange={handleStatsChange}
             />
@@ -216,6 +234,8 @@ export function GamePlayer({ game }: { game: Game }) {
           <span>CARGA · 1MB</span>
         </div>
       </div>
+
+      {isRocas && <RocasTouchControls gameRef={rocasRef} isEnabled={phase === "playing"} />}
 
       {phase === "over" && (
         <div className="modal-bd">

@@ -769,10 +769,41 @@ a { color: inherit; text-decoration: none; }
 .rocas-ready { flex-direction: column; gap: clamp(16px, 4vw, 40px); background: rgba(0,0,0,0.7); z-index: 5; }
 .rocas-controls { display: grid; gap: clamp(10px, 2vw, 20px); margin: 0; }
 .rocas-controls > div { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 3vw, 32px); align-items: center; }
-/* Mono: the pixel font has no left and right arrows */
-.rocas-controls dt { text-align: right; font-family: var(--mono); font-weight: 700; font-size: clamp(12px, 1.8vw, 18px); }
+.rocas-controls dt { text-align: right; font-size: clamp(10px, 1.6vw, 16px); }
+.pixel-arrow { display: inline-block; width: 1.4em; height: 1.4em; vertical-align: middle; shape-rendering: crispEdges; }
 .rocas-controls dd { margin: 0; text-align: left; font-family: var(--mono); font-size: clamp(12px, 1.8vw, 18px); color: var(--ink); }
 .player-hud .btn:disabled { opacity: 0.35; pointer-events: none; }
+
+/* Claude Touch This: the ROCAS CRT gets narrower on short windows, so the whole screen is in view.
+   --rocas-chrome is the height of everything around the screen; 48px is the CRT side padding. */
+.crt-rocas {
+  --rocas-chrome: 270px;
+  max-width: max(420px, calc((100svh - var(--rocas-chrome)) * 4 / 3 + 48px));
+  margin-inline: auto;
+}
+.rocas-touch { display: none; }
+@media (any-pointer: coarse) {
+  .crt-rocas { --rocas-chrome: 370px; }
+  .rocas-touch {
+    display: grid; grid-template-columns: 2fr 2fr 3fr 3fr; gap: 8px;
+    max-width: 640px; margin: 20px auto 0;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  .rocas-touch button {
+    height: 80px; padding: 0;
+    touch-action: none;
+    font-family: var(--pixel); font-size: 20px;
+    color: var(--cyan); background: var(--bg-2); border: 1px solid currentColor;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rocas-touch .action { font-size: clamp(8px, 2.4vw, 12px); color: var(--magenta); }
+  .rocas-touch button:active { color: var(--bg); background: var(--cyan); border-color: var(--cyan); }
+  .rocas-touch .action:active { color: #fff; background: var(--magenta); border-color: var(--magenta); }
+  .rocas-touch button:disabled { opacity: 0.35; pointer-events: none; }
+}
+@media (max-width: 480px) {
+  .crt-rocas { padding: 10px; border-radius: 20px; }
+}
 
 /* game over modal */
 .modal-bd {
