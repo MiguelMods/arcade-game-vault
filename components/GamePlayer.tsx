@@ -1,4 +1,4 @@
-// Claude Touch This: simulated player ported from the prototype, no real game runs here
+// Claude Touch This: player for all games. ROCAS is playable (SPEC 04), the other seven are simulated
 "use client";
 
 import Link from "next/link";
@@ -43,7 +43,6 @@ const ROCAS_START: RocasStats = { score: 0, lives: LIVES, level: 1, isOver: fals
 export function GamePlayer({ game }: { game: Game }) {
   const user = useSession();
   const [fakeScore, setFakeScore] = useState(0);
-  // Claude Touch This: ROCAS is a real game, the other seven are simulated
   const isRocas = game.id === "rocas";
   const startPhase: PlayerPhase = isRocas ? "ready" : "playing";
   const [phase, setPhase] = useState<PlayerPhase>(startPhase);
