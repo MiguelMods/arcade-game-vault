@@ -12,6 +12,15 @@ const LIVES = 3;
 const POINTS_PER_LEVEL = 2500;
 const TICK_MS = 220;
 const MAX_NAME_LENGTH = 10;
+
+// Claude Touch This: replaces the old paused and over flags (SPEC 04)
+type PlayerPhase = "ready" | "playing" | "paused" | "over";
+
+const ROCAS_CONTROLS = [
+  { keys: "← →", action: "Girar" },
+  { keys: "↑", action: "Propulsar" },
+  { keys: "ESPACIO", action: "Disparar" },
+];
 const ROCAS_START: RocasStats = { score: 0, lives: LIVES, level: 1, isOver: false };
 
 export function GamePlayer({ game }: { game: Game }) {
@@ -19,10 +28,10 @@ export function GamePlayer({ game }: { game: Game }) {
   const [fakeScore, setFakeScore] = useState(0);
   // Claude Touch This: ROCAS is a real game, the other seven are simulated
   const isRocas = game.id === "rocas";
+  const startPhase: PlayerPhase = isRocas ? "ready" : "playing";
+  const [phase, setPhase] = useState<PlayerPhase>(startPhase);
   const [rocasStats, setRocasStats] = useState(ROCAS_START);
   const [matchId, setMatchId] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [over, setOver] = useState(false);
   const [saved, setSaved] = useState(false);
   const [typedName, setTypedName] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -33,40 +42,39 @@ export function GamePlayer({ game }: { game: Game }) {
 
   const handleStatsChange = useCallback((stats: RocasStats) => {
     setRocasStats(stats);
-    if (stats.isOver) setOver(true);
+    if (stats.isOver) setPhase("over");
   }, []);
 
   // Fake gameplay: the score goes up by itself
   useEffect(() => {
-    if (isRocas || paused || over) return;
+    if (isRocas || phase !== "playing") return;
     const timer = setInterval(
       () =>
         setFakeScore((current) => current + Math.floor(10 + Math.random() * 90)),
       TICK_MS,
     );
     return () => clearInterval(timer);
-  }, [isRocas, paused, over]);
+  }, [isRocas, phase]);
 
   useEffect(() => {
-    if (over) modalRef.current?.focus();
-  }, [over]);
+    if (phase === "over") modalRef.current?.focus();
+  }, [phase]);
 
-  const restart = () => {
+  const restart = (nextPhase: PlayerPhase) => {
     setFakeScore(0);
     setRocasStats(ROCAS_START);
     setMatchId((current) => current + 1);
-    setPaused(false);
-    setOver(false);
+    setPhase(nextPhase);
     setSaved(false);
   };
 
   // The page is hidden, not unmounted, on navigation: leave a new game ready
   useLayoutEffect(() => {
     return () => {
-      restart();
+      restart(startPhase);
       setTypedName(null);
     };
-  }, []);
+  }, [startPhase]);
 
   const handleSave = (event: FormEvent) => {
     event.preventDefault();
@@ -76,7 +84,7 @@ export function GamePlayer({ game }: { game: Game }) {
 
   return (
     <div className="av-player fade-in">
-      <div className="player-hud" inert={over}>
+      <div className="player-hud" inert={phase === "over"}>
         <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
           <div className="hud-stat">
             <div className="l">Jugador</div>
@@ -101,11 +109,17 @@ export function GamePlayer({ game }: { game: Game }) {
           <button
             type="button"
             className="btn yellow"
-            onClick={() => setPaused((current) => !current)}
+            disabled={phase === "ready"}
+            onClick={() => setPhase(phase === "paused" ? "playing" : "paused")}
           >
-            {paused ? "REANUDAR" : "PAUSA"}
+            {phase === "paused" ? "REANUDAR" : "PAUSA"}
           </button>
-          <button type="button" className="btn magenta" onClick={() => setOver(true)}>
+          <button
+            type="button"
+            className="btn magenta"
+            disabled={phase === "ready"}
+            onClick={() => setPhase("over")}
+          >
             FIN
           </button>
           <Link className="btn ghost" href={`/juego/${game.id}`}>
@@ -119,7 +133,7 @@ export function GamePlayer({ game }: { game: Game }) {
           {isRocas ? (
             <RocasGame
               key={matchId}
-              isRunning={!paused && !over}
+              isRunning={phase === "playing"}
               onStatsChange={handleStatsChange}
             />
           ) : (
@@ -131,7 +145,22 @@ export function GamePlayer({ game }: { game: Game }) {
               <div className="player-ship"></div>
             </div>
           )}
-          {paused && (
+          {phase === "ready" && (
+            <div className="crt-content rocas-ready">
+              <dl className="rocas-controls">
+                {ROCAS_CONTROLS.map(({ keys, action }) => (
+                  <div key={action}>
+                    <dt>{keys}</dt>
+                    <dd>{action}</dd>
+                  </div>
+                ))}
+              </dl>
+              <button type="button" className="btn yellow" onClick={() => setPhase("playing")}>
+                JUGAR
+              </button>
+            </div>
+          )}
+          {phase === "paused" && (
             <div
               className="crt-content"
               style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
@@ -162,7 +191,7 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       </div>
 
-      {over && (
+      {phase === "over" && (
         <div className="modal-bd">
           <div
             ref={modalRef}
@@ -193,7 +222,7 @@ export function GamePlayer({ game }: { game: Game }) {
               </form>
             )}
             <div className="actions">
-              <button type="button" className="btn" onClick={restart}>
+              <button type="button" className="btn" onClick={() => restart("playing")}>
                 JUGAR DE NUEVO
               </button>
               <Link className="btn magenta" href="/biblioteca">
