@@ -1,6 +1,6 @@
 # SPEC 04 — ROCAS jugable
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 01, SPEC 02
 > **Fecha:** 2026-12-29
 > **Objetivo:** Hacer jugable ROCAS en `/juego/rocas/jugar`, portando a TypeScript la jugabilidad de `.resources/initial games/02-asteroids/game.js`.
