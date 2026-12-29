@@ -92,6 +92,11 @@ export function RocasGame({ isRunning, onStatsChange }: RocasGameProps) {
     return () => cancelAnimationFrame(frameId);
   }, [isRunning, onStatsChange]);
 
+  // Take the focus on start and resume, so Space shoots instead of pressing the last button
+  useEffect(() => {
+    if (isRunning) canvasRef.current?.focus({ preventScroll: true });
+  }, [isRunning]);
+
   // Keyboard, only while the match runs
   useEffect(() => {
     if (!isRunning) return;
@@ -129,6 +134,12 @@ export function RocasGame({ isRunning, onStatsChange }: RocasGameProps) {
   }, [isRunning]);
 
   return (
-    <canvas ref={canvasRef} className="rocas-canvas" role="img" aria-label="Partida de ROCAS" />
+    <canvas
+      ref={canvasRef}
+      className="rocas-canvas"
+      role="img"
+      aria-label="Partida de ROCAS"
+      tabIndex={-1}
+    />
   );
 }

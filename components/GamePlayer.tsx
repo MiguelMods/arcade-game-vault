@@ -20,6 +20,7 @@ const ROCAS_CONTROLS = [
   { keys: "← →", action: "Girar" },
   { keys: "↑", action: "Propulsar" },
   { keys: "ESPACIO", action: "Disparar" },
+  { keys: "P / ESC", action: "Pausar" },
 ];
 const ROCAS_START: RocasStats = { score: 0, lives: LIVES, level: 1, isOver: false };
 
@@ -54,6 +55,31 @@ export function GamePlayer({ game }: { game: Game }) {
       TICK_MS,
     );
     return () => clearInterval(timer);
+  }, [isRocas, phase]);
+
+  // Claude Touch This: ROCAS pauses with P or Escape, and by itself when the window loses focus
+  useEffect(() => {
+    if (!isRocas || (phase !== "playing" && phase !== "paused")) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key !== "Escape" && event.key.toLowerCase() !== "p") return;
+      event.preventDefault();
+      setPhase(phase === "paused" ? "playing" : "paused");
+    };
+    const pause = () => setPhase("paused");
+    const handleVisibilityChange = () => {
+      if (document.hidden) pause();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("blur", pause);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("blur", pause);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, [isRocas, phase]);
 
   useEffect(() => {
