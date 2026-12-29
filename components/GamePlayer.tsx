@@ -2,43 +2,59 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { RocasGame } from "@/components/RocasGame";
 import type { Game } from "@/lib/games";
+import type { RocasStats } from "@/lib/rocas";
 import { saveScore, useSession } from "@/lib/session";
 
 const LIVES = 3;
 const POINTS_PER_LEVEL = 2500;
 const TICK_MS = 220;
 const MAX_NAME_LENGTH = 10;
+const ROCAS_START: RocasStats = { score: 0, lives: LIVES, level: 1, isOver: false };
 
 export function GamePlayer({ game }: { game: Game }) {
   const user = useSession();
-  const [score, setScore] = useState(0);
+  const [fakeScore, setFakeScore] = useState(0);
+  // Claude Touch This: ROCAS is a real game, the other seven are simulated
+  const isRocas = game.id === "rocas";
+  const [rocasStats, setRocasStats] = useState(ROCAS_START);
+  const [matchId, setMatchId] = useState(0);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [saved, setSaved] = useState(false);
   const [typedName, setTypedName] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const playerName = typedName ?? user?.name ?? "INVITADO";
-  const level = 1 + Math.floor(score / POINTS_PER_LEVEL);
+  const { score, lives, level } = isRocas
+    ? rocasStats
+    : { score: fakeScore, lives: LIVES, level: 1 + Math.floor(fakeScore / POINTS_PER_LEVEL) };
+
+  const handleStatsChange = useCallback((stats: RocasStats) => {
+    setRocasStats(stats);
+    if (stats.isOver) setOver(true);
+  }, []);
 
   // Fake gameplay: the score goes up by itself
   useEffect(() => {
-    if (paused || over) return;
+    if (isRocas || paused || over) return;
     const timer = setInterval(
       () =>
-        setScore((current) => current + Math.floor(10 + Math.random() * 90)),
+        setFakeScore((current) => current + Math.floor(10 + Math.random() * 90)),
       TICK_MS,
     );
     return () => clearInterval(timer);
-  }, [paused, over]);
+  }, [isRocas, paused, over]);
 
   useEffect(() => {
     if (over) modalRef.current?.focus();
   }, [over]);
 
   const restart = () => {
-    setScore(0);
+    setFakeScore(0);
+    setRocasStats(ROCAS_START);
+    setMatchId((current) => current + 1);
     setPaused(false);
     setOver(false);
     setSaved(false);
@@ -74,7 +90,7 @@ export function GamePlayer({ game }: { game: Game }) {
           </div>
           <div className="hud-stat lives">
             <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(LIVES).trim()}</div>
+            <div className="v">{"♥ ".repeat(lives).trim()}</div>
           </div>
           <div className="hud-stat level">
             <div className="l">Nivel</div>
@@ -100,13 +116,21 @@ export function GamePlayer({ game }: { game: Game }) {
 
       <div className="crt">
         <div className="crt-screen">
-          <div className="game-arena">
-            <div className="grid-floor"></div>
-            <div className="enemy e1"></div>
-            <div className="enemy e2"></div>
-            <div className="enemy e3"></div>
-            <div className="player-ship"></div>
-          </div>
+          {isRocas ? (
+            <RocasGame
+              key={matchId}
+              isRunning={!paused && !over}
+              onStatsChange={handleStatsChange}
+            />
+          ) : (
+            <div className="game-arena">
+              <div className="grid-floor"></div>
+              <div className="enemy e1"></div>
+              <div className="enemy e2"></div>
+              <div className="enemy e3"></div>
+              <div className="player-ship"></div>
+            </div>
+          )}
           {paused && (
             <div
               className="crt-content"
