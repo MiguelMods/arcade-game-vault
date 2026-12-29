@@ -1,6 +1,6 @@
 # SPEC 04 — ROCAS jugable
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02
 > **Fecha:** 2026-12-29
 > **Objetivo:** Hacer jugable ROCAS en `/juego/rocas/jugar`, portando a TypeScript la jugabilidad de `.resources/initial games/02-asteroids/game.js`.
@@ -126,60 +126,60 @@ Antes de escribir código, leer `guides/preserving-ui-state.md` en `node_modules
 
 **General**
 
-- [ ] `npm run build` termina sin errores.
-- [ ] `npx eslint app components lib` termina sin errores.
-- [ ] `npx --no-install next typegen && npx --no-install tsc --noEmit` termina sin errores.
-- [ ] `/juego/rocas/jugar` no muestra errores en la consola durante una partida completa.
-- [ ] Ningún archivo de la app importa algo de `.resources/`.
-- [ ] `package.json` no tiene dependencias nuevas.
-- [ ] Los otros siete juegos siguen simulados: su puntuación sube sola, y PAUSA y FIN funcionan.
+- [x] `npm run build` termina sin errores.
+- [x] `npx eslint app components lib` termina sin errores.
+- [x] `npx --no-install next typegen && npx --no-install tsc --noEmit` termina sin errores.
+- [x] `/juego/rocas/jugar` no muestra errores en la consola durante una partida completa.
+- [x] Ningún archivo de la app importa algo de `.resources/`.
+- [x] `package.json` no tiene dependencias nuevas.
+- [x] Los otros siete juegos siguen simulados: su puntuación sube sola, y PAUSA y FIN funcionan.
 
 **Inicio**
 
-- [ ] Al entrar se ven los controles y el botón JUGAR, con 0 puntos, 3 vidas y nivel 01.
-- [ ] Antes de pulsar JUGAR, nada se mueve, y PAUSA y FIN están deshabilitados.
-- [ ] JUGAR se puede activar solo con teclado, y después las flechas mueven la nave sin otro clic.
+- [x] Al entrar se ven los controles y el botón JUGAR, con 0 puntos, 3 vidas y nivel 01.
+- [x] Antes de pulsar JUGAR, nada se mueve, y PAUSA y FIN están deshabilitados.
+- [x] JUGAR se puede activar solo con teclado, y después las flechas mueven la nave sin otro clic.
 
 **Partida**
 
-- [ ] Las flechas giran y propulsan la nave, y no desplazan la página.
-- [ ] Cada pulsación de `Espacio` lanza un disparo; mantenerla no lanza más.
-- [ ] Destruir una roca suma 20, 50 o 100 puntos en el HUD, según su tamaño.
-- [ ] Una roca grande se parte en 2 medianas, una mediana en 2 pequeñas, y una pequeña desaparece.
-- [ ] La nave que sale por un borde entra por el opuesto.
-- [ ] Un choque quita un corazón del HUD, y la nave reaparece parpadeando en el centro.
-- [ ] Al destruir todas las rocas, el nivel sube a 02 y aparecen 5 rocas grandes.
-- [ ] Al tocar la cápsula, cada disparo lanza 3 balas durante 5 segundos, con el tiempo a la vista.
-- [ ] La nave recorre la misma distancia por segundo en pantallas de 60 Hz y de 144 Hz, con un margen del 5 %.
+- [x] Las flechas giran y propulsan la nave, y no desplazan la página.
+- [x] Cada pulsación de `Espacio` lanza un disparo; mantenerla no lanza más.
+- [x] Destruir una roca suma 20, 50 o 100 puntos en el HUD, según su tamaño.
+- [x] Una roca grande se parte en 2 medianas, una mediana en 2 pequeñas, y una pequeña desaparece.
+- [x] La nave que sale por un borde entra por el opuesto.
+- [x] Un choque quita un corazón del HUD, y la nave reaparece parpadeando en el centro.
+- [x] Al destruir todas las rocas, el nivel sube a 02 y aparecen 5 rocas grandes.
+- [x] Al tocar la cápsula, cada disparo lanza 3 balas durante 5 segundos, con el tiempo a la vista.
+- [x] La nave recorre la misma distancia por segundo en pantallas de 60 Hz y de 144 Hz, con un margen del 5 %.
 
 **Pausa**
 
-- [ ] PAUSA, `P` y `Escape` detienen el juego y muestran EN PAUSA; repetir la acción lo reanuda.
-- [ ] Cambiar de pestaña o de ventana durante la partida la deja EN PAUSA.
-- [ ] Al volver a la pestaña, el juego sigue en pausa hasta reanudarlo.
-- [ ] Soltar una tecla mientras está en pausa no la deja pegada al reanudar.
-- [ ] El tiempo del disparo triple no avanza en pausa.
+- [x] PAUSA, `P` y `Escape` detienen el juego y muestran EN PAUSA; repetir la acción lo reanuda.
+- [x] Cambiar de pestaña o de ventana durante la partida la deja EN PAUSA.
+- [x] Al volver a la pestaña, el juego sigue en pausa hasta reanudarlo.
+- [x] Soltar una tecla mientras está en pausa no la deja pegada al reanudar.
+- [x] El tiempo del disparo triple no avanza en pausa.
 
 **Fin**
 
-- [ ] Perder la tercera vida abre FIN DEL JUEGO con la misma puntuación del HUD.
-- [ ] FIN abre el mismo modal con la puntuación del momento.
-- [ ] GUARDAR PUNTUACIÓN agrega a `av_scores` una entrada con `game: "rocas"` y esa puntuación.
-- [ ] Con el modal abierto se pueden escribir las letras `P` y espacios en el nombre, sin efecto en el juego.
-- [ ] JUGAR DE NUEVO empieza otra partida con 0 puntos, 3 vidas y nivel 01.
-- [ ] Salir con SALIR a mitad de partida y volver muestra la pantalla de inicio.
+- [x] Perder la tercera vida abre FIN DEL JUEGO con la misma puntuación del HUD.
+- [x] FIN abre el mismo modal con la puntuación del momento.
+- [x] GUARDAR PUNTUACIÓN agrega a `av_scores` una entrada con `game: "rocas"` y esa puntuación.
+- [x] Con el modal abierto se pueden escribir las letras `P` y espacios en el nombre, sin efecto en el juego.
+- [x] JUGAR DE NUEVO empieza otra partida con 0 puntos, 3 vidas y nivel 01.
+- [x] Salir con SALIR a mitad de partida y volver muestra la pantalla de inicio.
 
 **Táctil y tamaño**
 
-- [ ] En un dispositivo táctil se ven los cuatro botones; en uno solo con ratón, no.
-- [ ] Mantener PROPULSAR y tocar DISPARAR funciona a la vez.
-- [ ] Mantener un botón no desplaza la página, no hace zoom y no abre el menú contextual.
-- [ ] A 375 px de ancho, la pantalla no tiene scroll horizontal, y el juego y los cuatro botones caben juntos en 667 px de alto.
-- [ ] A 1366×768, la pantalla del juego cabe completa en la ventana.
+- [x] En un dispositivo táctil se ven los cuatro botones; en uno solo con ratón, no.
+- [x] Mantener PROPULSAR y tocar DISPARAR funciona a la vez.
+- [x] Mantener un botón no desplaza la página, no hace zoom y no abre el menú contextual.
+- [x] A 375 px de ancho, la pantalla no tiene scroll horizontal, y el juego y los cuatro botones caben juntos en 667 px de alto.
+- [x] A 1366×768, la pantalla del juego cabe completa en la ventana.
 
 **Textos**
 
-- [ ] `/juego/rocas` no menciona OVNIs y sí la cápsula 3X.
+- [x] `/juego/rocas` no menciona OVNIs y sí la cápsula 3X.
 
 ## Decisiones
 
