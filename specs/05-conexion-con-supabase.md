@@ -1,6 +1,6 @@
 # SPEC 05 — Conexión con Supabase
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 03
 > **Fecha:** 2026-12-31
 > **Objetivo:** Conectar la app con un proyecto de Supabase en la nube y comprobarlo con la ruta `/api/salud`, sin cambiar ninguna pantalla.
@@ -64,10 +64,10 @@ insert into public.app_status (label) values ('arcade-vault');
 
 Variables de entorno:
 
-| Variable                               | Contenido                                                | Visible en el navegador |
-| -------------------------------------- | -------------------------------------------------------- | ----------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | URL del proyecto, `https://<ref>.supabase.co`            | Sí, a propósito         |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Llave publicable. Empieza con `sb_publishable_`          | Sí, a propósito         |
+| Variable                               | Contenido                                       | Visible en el navegador |
+| -------------------------------------- | ----------------------------------------------- | ----------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | URL del proyecto, `https://<ref>.supabase.co`   | Sí, a propósito         |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Llave publicable. Empieza con `sb_publishable_` | Sí, a propósito         |
 
 Archivos nuevos:
 
@@ -84,9 +84,9 @@ Archivos nuevos:
 
 Respuestas de `/api/salud`, siempre con `Cache-Control: no-store`:
 
-| Caso                                                         | Código | Cuerpo          |
-| ------------------------------------------------------------ | ------ | --------------- |
-| La fila se leyó                                              | 200    | `{"ok":true}`   |
+| Caso                                                          | Código | Cuerpo         |
+| ------------------------------------------------------------- | ------ | -------------- |
+| La fila se leyó                                               | 200    | `{"ok":true}`  |
 | Falta una variable, hay error, no hay fila o pasan 5 segundos | 503    | `{"ok":false}` |
 
 Convenciones:
@@ -167,16 +167,16 @@ Antes de escribir código, leer `route.md` y `connection.md` en `node_modules/ne
 
 ## Riesgos
 
-| Riesgo                                                                                   | Mitigación                                                                                      |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Desde la versión 3, el CLI trabaja en local si no se le dice otra cosa.                  | Usar `--remote` en `db push`, `migration list` y `gen types`.                                   |
-| `db push` cambia una base real.                                                          | Correr antes `--dry-run` y pedir el visto bueno del usuario.                                    |
-| El build guarda la respuesta de `/api/salud` como estática.                              | `await connection()` fuera del `try`, y probar con `npm run start`.                             |
-| Alguien llama muchas veces a `/api/salud`.                                               | Se acepta: lee una sola fila. El límite por IP va en otro spec.                                 |
-| Un proyecto gratuito puede pausarse por falta de uso.                                    | `/api/salud` responde 503. Se reactiva desde el panel.                                          |
-| Texto guardado en la base intenta dar órdenes a Claude por MCP.                          | Solo lectura, un solo proyecto y aprobación manual de cada llamada.                             |
-| Una tabla futura sin RLS queda abierta, porque la llave publicable es visible.           | Regla en `CLAUDE.md`: RLS y `grant` en la misma migración.                                      |
-| `>` en PowerShell puede agregar un BOM al archivo de tipos.                              | Generar el archivo desde Git Bash.                                                              |
+| Riesgo                                                                         | Mitigación                                                          |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Desde la versión 3, el CLI trabaja en local si no se le dice otra cosa.        | Usar `--remote` en `db push`, `migration list` y `gen types`.       |
+| `db push` cambia una base real.                                                | Correr antes `--dry-run` y pedir el visto bueno del usuario.        |
+| El build guarda la respuesta de `/api/salud` como estática.                    | `await connection()` fuera del `try`, y probar con `npm run start`. |
+| Alguien llama muchas veces a `/api/salud`.                                     | Se acepta: lee una sola fila. El límite por IP va en otro spec.     |
+| Un proyecto gratuito puede pausarse por falta de uso.                          | `/api/salud` responde 503. Se reactiva desde el panel.              |
+| Texto guardado en la base intenta dar órdenes a Claude por MCP.                | Solo lectura, un solo proyecto y aprobación manual de cada llamada. |
+| Una tabla futura sin RLS queda abierta, porque la llave publicable es visible. | Regla en `CLAUDE.md`: RLS y `grant` en la misma migración.          |
+| `>` en PowerShell puede agregar un BOM al archivo de tipos.                    | Generar el archivo desde Git Bash.                                  |
 
 ## Lo que **no** está en este spec
 
