@@ -1,6 +1,6 @@
 # SPEC 06 — Login real y roles
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 01, SPEC 04, SPEC 05
 > **Fecha:** 2027-01-01
 > **Objetivo:** Reemplazar el login simulado por cuentas reales de Supabase con rol de jugador o administrador, donde solo quien tiene cuenta guarda sus puntuaciones.
@@ -117,13 +117,13 @@ create policy "Users can insert their own scores"
 
 Permisos resultantes:
 
-| Acción                         | Invitado | Jugador | Administrador |
-| ------------------------------ | -------- | ------- | ------------- |
-| Ver las páginas y jugar        | Sí       | Sí      | Sí            |
-| Guardar puntuaciones de ROCAS  | No       | Sí      | Sí            |
-| Leer perfil y puntuaciones     | No       | Propios | Propios       |
-| Cambiar un rol desde la app    | No       | No      | No            |
-| Insignia ADMIN                 | No       | No      | Sí            |
+| Acción                        | Invitado | Jugador | Administrador |
+| ----------------------------- | -------- | ------- | ------------- |
+| Ver las páginas y jugar       | Sí       | Sí      | Sí            |
+| Guardar puntuaciones de ROCAS | No       | Sí      | Sí            |
+| Leer perfil y puntuaciones    | No       | Propios | Propios       |
+| Cambiar un rol desde la app   | No       | No      | No            |
+| Insignia ADMIN                | No       | No      | Sí            |
 
 Tipos en la app:
 
@@ -139,21 +139,21 @@ export type Session =
 
 Archivos:
 
-| Archivo                               | Cambio                                                                                         |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `lib/auth.ts`                         | Nuevo. Validación de nombre, correo y contraseña, y textos de error en español.                |
-| `lib/session.ts`                      | Se reescribe sobre Supabase: `useSession()`, `signUp`, `signIn`, `signOut`, `resendConfirmation`. |
-| `lib/playerScores.ts`                 | Nuevo. `savePlayerScore(gameId, score)` y `getBestScore(gameId)`.                              |
-| `app/acceso/confirmar/route.ts`       | Nuevo. `GET` que recibe el enlace del correo.                                                  |
-| `app/acceso/page.tsx`                 | Lee también `?aviso=enlace`.                                                                   |
-| `components/AuthForm.tsx`             | Formularios reales, mensajes y tarjeta de cuenta.                                              |
-| `components/Nav.tsx`                  | Insignia ADMIN y estado de carga.                                                              |
-| `components/GamePlayer.tsx`           | Modal de fin según sesión y juego.                                                             |
-| `components/HallOfFame.tsx`           | Mejor marca real.                                                                              |
-| `supabase/templates/confirmation.html` | Nuevo. Copia versionada del correo de confirmación.                                            |
-| `lib/supabase/database.types.ts`      | Se genera otra vez.                                                                            |
-| `lib/supabase/server.ts`              | Se corrige el comentario que anuncia `proxy.ts`.                                               |
-| `app/globals.css`, `CLAUDE.md`        | Estilos necesarios y documentación.                                                            |
+| Archivo                                | Cambio                                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `lib/auth.ts`                          | Nuevo. Validación de nombre, correo y contraseña, y textos de error en español.                   |
+| `lib/session.ts`                       | Se reescribe sobre Supabase: `useSession()`, `signUp`, `signIn`, `signOut`, `resendConfirmation`. |
+| `lib/playerScores.ts`                  | Nuevo. `savePlayerScore(gameId, score)` y `getBestScore(gameId)`.                                 |
+| `app/acceso/confirmar/route.ts`        | Nuevo. `GET` que recibe el enlace del correo.                                                     |
+| `app/acceso/page.tsx`                  | Lee también `?aviso=enlace`.                                                                      |
+| `components/AuthForm.tsx`              | Formularios reales, mensajes y tarjeta de cuenta.                                                 |
+| `components/Nav.tsx`                   | Insignia ADMIN y estado de carga.                                                                 |
+| `components/GamePlayer.tsx`            | Modal de fin según sesión y juego.                                                                |
+| `components/HallOfFame.tsx`            | Mejor marca real.                                                                                 |
+| `supabase/templates/confirmation.html` | Nuevo. Copia versionada del correo de confirmación.                                               |
+| `lib/supabase/database.types.ts`       | Se genera otra vez.                                                                               |
+| `lib/supabase/server.ts`               | Se corrige el comentario que anuncia `proxy.ts`.                                                  |
+| `app/globals.css`, `CLAUDE.md`         | Estilos necesarios y documentación.                                                               |
 
 Convenciones:
 
@@ -168,19 +168,19 @@ Convenciones:
 
 **`/acceso` sin sesión**
 
-| Caso                                   | Resultado                                                                                   |
-| -------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Dato inválido                          | Mensaje junto al campo. No se envía nada.                                                   |
-| Enviando                               | Botón deshabilitado.                                                                        |
-| Registro aceptado                      | "Revisa tu correo", con el botón REENVIAR CORREO. No hay sesión todavía.                    |
-| Nombre ocupado                         | "Ese nombre ya está en uso."                                                                |
-| Correo que ya tiene cuenta confirmada  | El mismo "Revisa tu correo", para no revelar que existe. El texto sugiere iniciar sesión.   |
-| Acceso correcto                        | Va a `/biblioteca` con sesión.                                                              |
-| Correo o contraseña incorrectos        | "Correo o contraseña incorrectos." No dice cuál falló.                                      |
-| Cuenta sin confirmar                   | "Falta confirmar tu correo.", con REENVIAR CORREO.                                          |
-| Demasiados intentos                    | "Demasiados intentos. Espera un momento."                                                   |
-| Cualquier otro error                   | "No se pudo completar. Intenta de nuevo." Se conserva lo escrito.                           |
-| JUGAR COMO INVITADO                    | Va a `/biblioteca` sin sesión.                                                              |
+| Caso                                  | Resultado                                                                                 |
+| ------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Dato inválido                         | Mensaje junto al campo. No se envía nada.                                                 |
+| Enviando                              | Botón deshabilitado.                                                                      |
+| Registro aceptado                     | "Revisa tu correo", con el botón REENVIAR CORREO. No hay sesión todavía.                  |
+| Nombre ocupado                        | "Ese nombre ya está en uso."                                                              |
+| Correo que ya tiene cuenta confirmada | El mismo "Revisa tu correo", para no revelar que existe. El texto sugiere iniciar sesión. |
+| Acceso correcto                       | Va a `/biblioteca` con sesión.                                                            |
+| Correo o contraseña incorrectos       | "Correo o contraseña incorrectos." No dice cuál falló.                                    |
+| Cuenta sin confirmar                  | "Falta confirmar tu correo.", con REENVIAR CORREO.                                        |
+| Demasiados intentos                   | "Demasiados intentos. Espera un momento."                                                 |
+| Cualquier otro error                  | "No se pudo completar. Intenta de nuevo." Se conserva lo escrito.                         |
+| JUGAR COMO INVITADO                   | Va a `/biblioteca` sin sesión.                                                            |
 
 REENVIAR CORREO queda deshabilitado 60 segundos después de cada envío.
 
@@ -188,29 +188,29 @@ REENVIAR CORREO queda deshabilitado 60 segundos después de cada envío.
 
 **`/acceso/confirmar`**
 
-| Caso                          | Resultado                                                                                                        |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Enlace válido                 | Confirma, abre la sesión y redirige a `/biblioteca`.                                                             |
-| Enlace vencido, usado o roto  | Redirige a `/acceso?aviso=enlace`: "El enlace no es válido o ya se usó. Si ya confirmaste, inicia sesión."       |
+| Caso                         | Resultado                                                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Enlace válido                | Confirma, abre la sesión y redirige a `/biblioteca`.                                                       |
+| Enlace vencido, usado o roto | Redirige a `/acceso?aviso=enlace`: "El enlace no es válido o ya se usó. Si ya confirmaste, inicia sesión." |
 
 **FIN DEL JUEGO**
 
-| Caso                     | Resultado                                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------------------------ |
-| ROCAS, con sesión        | Nombre de la cuenta, sin poder editarlo, y GUARDAR PUNTUACIÓN.                                         |
-| ROCAS, guardando         | Botón deshabilitado. Al terminar: PUNTUACIÓN GUARDADA.                                                 |
-| ROCAS, error al guardar  | "No se pudo guardar. Intenta de nuevo." El botón sigue activo.                                         |
-| ROCAS, invitado          | "Inicia sesión para guardar tus próximas puntuaciones.", con enlace a `/acceso`. Esa partida se pierde. |
-| Los otros siete juegos   | "Juego de demostración: todavía no guarda puntuaciones."                                               |
+| Caso                    | Resultado                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------- |
+| ROCAS, con sesión       | Nombre de la cuenta, sin poder editarlo, y GUARDAR PUNTUACIÓN.                                          |
+| ROCAS, guardando        | Botón deshabilitado. Al terminar: PUNTUACIÓN GUARDADA.                                                  |
+| ROCAS, error al guardar | "No se pudo guardar. Intenta de nuevo." El botón sigue activo.                                          |
+| ROCAS, invitado         | "Inicia sesión para guardar tus próximas puntuaciones.", con enlace a `/acceso`. Esa partida se pierde. |
+| Los otros siete juegos  | "Juego de demostración: todavía no guarda puntuaciones."                                                |
 
 **`/salon`:** la tabla global sigue simulada. Debajo:
 
-| Caso                                    | Resultado                                                               |
-| --------------------------------------- | ----------------------------------------------------------------------- |
-| Invitado o sesión cargando              | No hay fila propia, como hoy.                                           |
-| Con marca en el juego elegido           | Nombre, puntuación y fecha reales. El rango muestra `—`.                |
-| Sin marca, o juego simulado             | "AÚN NO TIENES MARCA EN" y el nombre del juego.                         |
-| Error al leer                           | "No se pudo cargar tu marca."                                           |
+| Caso                          | Resultado                                                |
+| ----------------------------- | -------------------------------------------------------- |
+| Invitado o sesión cargando    | No hay fila propia, como hoy.                            |
+| Con marca en el juego elegido | Nombre, puntuación y fecha reales. El rango muestra `—`. |
+| Sin marca, o juego simulado   | "AÚN NO TIENES MARCA EN" y el nombre del juego.          |
+| Error al leer                 | "No se pudo cargar tu marca."                            |
 
 **Barra:** mientras la sesión carga, el botón de acceso reserva su espacio sin mostrar texto.
 
@@ -225,6 +225,7 @@ Antes de escribir código, leer `guides/preserving-ui-state.md` y `api-reference
    - La plantilla de confirmación, pegada desde el archivo.
 
    Prueba: el panel conserva los cuatro ajustes y Resend muestra el dominio verificado.
+
 2. **Perfiles.** Crear la primera migración con el SQL de este spec. Revisar con `--dry-run`, pedir el visto bueno del usuario y aplicar con `npx supabase db push --remote`. Prueba: `profiles` aparece con RLS activo, y la app sigue igual.
 3. **Puntuaciones.** Lo mismo con la segunda migración. Después, generar los tipos. Prueba: el chequeo de tipos pasa y `database.types.ts` contiene `profiles` y `scores`.
 4. **Validación.** Crear `lib/auth.ts`. Prueba: el chequeo de tipos pasa.
@@ -328,19 +329,19 @@ Antes de escribir código, leer `guides/preserving-ui-state.md` y `api-reference
 
 ## Riesgos
 
-| Riesgo                                                                              | Mitigación                                                                                      |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Un jugador envía una puntuación inventada por la API.                               | Se acepta: solo la ve esa persona. Resolverlo antes de hacer tablas globales reales.            |
-| Quien olvida su contraseña pierde el acceso.                                        | Se acepta hasta el spec de recuperación, que conviene hacer pronto.                             |
-| Si falla el trigger, nadie puede registrarse.                                       | Validar antes de enviar y probar un registro real justo después de la migración.                |
-| Dos personas piden el mismo nombre a la vez.                                        | La restricción `unique` rechaza una. Tras un error, volver a consultar el nombre.               |
-| Una cuenta sin confirmar ocupa un nombre.                                           | Se acepta. Se borra a mano desde el panel si hace falta.                                        |
-| Un antivirus de correo abre el enlace antes que la persona.                         | La cuenta queda confirmada igual. El aviso invita a iniciar sesión.                             |
-| El correo cae en spam o supera el límite de envío.                                  | Dominio verificado, botón de reenvío y límite ajustable en el panel.                            |
-| Site URL apunta a `localhost` al publicar la app.                                   | Cambiarla en el panel antes de publicar. Se anota en `CLAUDE.md`.                               |
-| Una cuenta creada desde el panel falla, porque no lleva `player_name`.              | Crear las cuentas siempre desde `/acceso`. Se anota en `CLAUDE.md`.                             |
-| La red falla después de guardar, y el reintento crea una fila repetida.             | Se acepta: la mejor marca no cambia.                                                            |
-| Next.js oculta rutas sin desmontarlas, y quedan contraseñas escritas.               | Conservar la limpieza con `useLayoutEffect` de `AuthForm.tsx`.                                  |
+| Riesgo                                                                  | Mitigación                                                                           |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Un jugador envía una puntuación inventada por la API.                   | Se acepta: solo la ve esa persona. Resolverlo antes de hacer tablas globales reales. |
+| Quien olvida su contraseña pierde el acceso.                            | Se acepta hasta el spec de recuperación, que conviene hacer pronto.                  |
+| Si falla el trigger, nadie puede registrarse.                           | Validar antes de enviar y probar un registro real justo después de la migración.     |
+| Dos personas piden el mismo nombre a la vez.                            | La restricción `unique` rechaza una. Tras un error, volver a consultar el nombre.    |
+| Una cuenta sin confirmar ocupa un nombre.                               | Se acepta. Se borra a mano desde el panel si hace falta.                             |
+| Un antivirus de correo abre el enlace antes que la persona.             | La cuenta queda confirmada igual. El aviso invita a iniciar sesión.                  |
+| El correo cae en spam o supera el límite de envío.                      | Dominio verificado, botón de reenvío y límite ajustable en el panel.                 |
+| Site URL apunta a `localhost` al publicar la app.                       | Cambiarla en el panel antes de publicar. Se anota en `CLAUDE.md`.                    |
+| Una cuenta creada desde el panel falla, porque no lleva `player_name`.  | Crear las cuentas siempre desde `/acceso`. Se anota en `CLAUDE.md`.                  |
+| La red falla después de guardar, y el reintento crea una fila repetida. | Se acepta: la mejor marca no cambia.                                                 |
+| Next.js oculta rutas sin desmontarlas, y quedan contraseñas escritas.   | Conservar la limpieza con `useLayoutEffect` de `AuthForm.tsx`.                       |
 
 ## Lo que **no** está en este spec
 
