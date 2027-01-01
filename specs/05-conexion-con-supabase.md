@@ -1,6 +1,6 @@
 # SPEC 05 — Conexión con Supabase
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 03
 > **Fecha:** 2026-12-31
 > **Objetivo:** Conectar la app con un proyecto de Supabase en la nube y comprobarlo con la ruta `/api/salud`, sin cambiar ninguna pantalla.
