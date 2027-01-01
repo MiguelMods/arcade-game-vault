@@ -923,6 +923,14 @@ a { color: inherit; text-decoration: none; }
 .field-error { font-family: var(--mono); font-size: 12px; line-height: 1.5; color: var(--magenta); }
 .field input[aria-invalid="true"] { border-color: var(--magenta); }
 .auth-notice { margin: 12px 0; padding: 10px 12px; border-left: 3px solid var(--magenta); background: var(--bg-3); font-size: 13px; line-height: 1.5; color: var(--ink); }
+.account-card { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 28px; }
+.account-card .btn { width: 100%; }
+.account-name { font-family: var(--pixel); font-size: 20px; line-height: 1.4; color: var(--green); text-shadow: 0 0 10px rgba(0,255,136,0.45); overflow-wrap: anywhere; }
+.role-tag { padding: 3px 6px; border: 1px solid currentColor; font-family: var(--pixel); font-size: 8px; line-height: 1.2; letter-spacing: 0.14em; color: var(--cyan); }
+.role-tag.admin { color: var(--yellow); }
+.account-card .role-tag { margin-bottom: 14px; }
+/* The ADMIN badge goes under the name: next to it, it would not fit on phones */
+.av-nav .auth-btn { flex-direction: column; gap: 4px; }
 .auth-card button:disabled { opacity: 0.45; pointer-events: none; }
 
 /* ===== salón ===== */

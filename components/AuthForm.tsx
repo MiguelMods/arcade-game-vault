@@ -1,4 +1,4 @@
-// Claude Touch This: sign in and sign up card, on real Supabase accounts (SPEC 06)
+// Claude Touch This: sign in, sign up and account card, on real Supabase accounts (SPEC 06)
 "use client";
 
 import Link from "next/link";
@@ -13,15 +13,18 @@ import {
   validateSignIn,
   validateSignUp,
 } from "@/lib/auth";
-import { signIn, signUp } from "@/lib/session";
+import { type SessionUser, signIn, signOut, signUp, type UserRole, useSession } from "@/lib/session";
 
 type AuthTab = "signIn" | "signUp";
+
+const ROLE_TEXT: Record<UserRole, string> = { player: "JUGADOR", admin: "ADMINISTRADOR" };
 
 const EMPTY_FORM: Record<AuthField, string> = { playerName: "", email: "", password: "" };
 const FIELD_ORDER: AuthField[] = ["playerName", "email", "password"];
 
 export function AuthForm({ initialTab }: { initialTab: AuthTab }) {
   const router = useRouter();
+  const session = useSession();
   const formId = useId();
   const [tab, setTab] = useState<AuthTab>(initialTab);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -130,75 +133,107 @@ export function AuthForm({ initialTab }: { initialTab: AuthTab }) {
           </div>
         </div>
 
-        <div className="auth-tabs">
-          <button
-            type="button"
-            className={tab === "signIn" ? "on" : ""}
-            aria-pressed={tab === "signIn"}
-            disabled={isSending}
-            onClick={() => openTab("signIn")}
-          >
-            INICIAR SESIÓN
-          </button>
-          <button
-            type="button"
-            className={tab === "signUp" ? "on" : ""}
-            aria-pressed={tab === "signUp"}
-            disabled={isSending}
-            onClick={() => openTab("signUp")}
-          >
-            CREAR CUENTA
-          </button>
-        </div>
+        {/* While signing in the form stays, so the card does not flash before the library opens */}
+        {session.status === "signedIn" && !isSending ? (
+          <AccountCard user={session.user} />
+        ) : (
+          // Hidden while the session loads: it keeps its space, and a signed in player never sees it
+          <div className={session.status === "loading" && !isSending ? "invisible" : undefined}>
+            <div className="auth-tabs">
+              <button
+                type="button"
+                className={tab === "signIn" ? "on" : ""}
+                aria-pressed={tab === "signIn"}
+                disabled={isSending}
+                onClick={() => openTab("signIn")}
+              >
+                INICIAR SESIÓN
+              </button>
+              <button
+                type="button"
+                className={tab === "signUp" ? "on" : ""}
+                aria-pressed={tab === "signUp"}
+                disabled={isSending}
+                onClick={() => openTab("signUp")}
+              >
+                CREAR CUENTA
+              </button>
+            </div>
 
-        {/* noValidate: the browser message would not follow the theme or the language */}
-        <form onSubmit={handleSubmit} noValidate>
-          {tab === "signUp" &&
-            renderField("playerName", "Nombre de jugador", {
-              autoComplete: "nickname",
-              maxLength: MAX_NAME_LENGTH,
-              placeholder: "PX_KAI",
-              // Only looks uppercase here, lib/session.ts converts it when sending
-              className: "uppercase",
-            })}
-          {renderField("email", "Correo electrónico", {
-            type: "email",
-            autoComplete: "email",
-            placeholder: "jugador@vault.gg",
-          })}
-          {renderField("password", "Contraseña", {
-            type: "password",
-            autoComplete: tab === "signIn" ? "current-password" : "new-password",
-            placeholder: "••••••••",
-          })}
+            {/* noValidate: the browser message would not follow the theme or the language */}
+            <form onSubmit={handleSubmit} noValidate>
+              {tab === "signUp" &&
+                renderField("playerName", "Nombre de jugador", {
+                  autoComplete: "nickname",
+                  maxLength: MAX_NAME_LENGTH,
+                  placeholder: "PX_KAI",
+                  // Only looks uppercase here, lib/session.ts converts it when sending
+                  className: "uppercase",
+                })}
+              {renderField("email", "Correo electrónico", {
+                type: "email",
+                autoComplete: "email",
+                placeholder: "jugador@vault.gg",
+              })}
+              {renderField("password", "Contraseña", {
+                type: "password",
+                autoComplete: tab === "signIn" ? "current-password" : "new-password",
+                placeholder: "••••••••",
+              })}
 
-          {formError && (
-            <p className="auth-notice" role="alert">
-              {AUTH_MESSAGES[formError]}
-            </p>
-          )}
+              {formError && (
+                <p className="auth-notice" role="alert">
+                  {AUTH_MESSAGES[formError]}
+                </p>
+              )}
 
-          <button className="btn lg" type="submit" disabled={isSending} style={{ width: "100%", marginTop: 8 }}>
-            {isSending ? "ENVIANDO…" : tab === "signIn" ? "ENTRAR AL VAULT" : "CREAR CUENTA"}
-          </button>
-        </form>
+              <button className="btn lg" type="submit" disabled={isSending} style={{ width: "100%", marginTop: 8 }}>
+                {isSending ? "ENVIANDO…" : tab === "signIn" ? "ENTRAR AL VAULT" : "CREAR CUENTA"}
+              </button>
+            </form>
 
-        <Link className="btn ghost" href="/biblioteca" style={{ width: "100%", marginTop: 10 }}>
-          JUGAR COMO INVITADO
-        </Link>
+            <Link className="btn ghost" href="/biblioteca" style={{ width: "100%", marginTop: 10 }}>
+              JUGAR COMO INVITADO
+            </Link>
 
-        <div
-          style={{
-            marginTop: 18,
-            textAlign: "center",
-            fontSize: 11,
-            color: "var(--ink-faint)",
-            letterSpacing: "0.1em",
-          }}
-        >
-          AL ENTRAR ACEPTAS LOS TÉRMINOS DEL SALÓN ARCADE
-        </div>
+            <div
+              style={{
+                marginTop: 18,
+                textAlign: "center",
+                fontSize: 11,
+                color: "var(--ink-faint)",
+                letterSpacing: "0.1em",
+              }}
+            >
+              AL ENTRAR ACEPTAS LOS TÉRMINOS DEL SALÓN ARCADE
+            </div>
+          </div>
+        )}
       </div>
+    </div>
+  );
+}
+
+function AccountCard({ user }: { user: SessionUser }) {
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  // On success the session ends and this card is replaced by the form
+  const handleSignOut = async () => {
+    setIsLeaving(true);
+    await signOut();
+    setIsLeaving(false);
+  };
+
+  return (
+    <div className="account-card">
+      <div className="account-name">{user.name}</div>
+      <div className={"role-tag" + (user.role === "admin" ? " admin" : "")}>{ROLE_TEXT[user.role]}</div>
+      <Link className="btn" href="/biblioteca">
+        IR A LA BIBLIOTECA
+      </Link>
+      <button type="button" className="btn ghost" disabled={isLeaving} onClick={handleSignOut}>
+        CERRAR SESIÓN
+      </button>
     </div>
   );
 }

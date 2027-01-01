@@ -1,4 +1,4 @@
-// Claude Touch This: top navbar and mobile menu ported from the prototype
+// Claude Touch This: top navbar and mobile menu ported from the prototype, with the real session (SPEC 06)
 "use client";
 
 import Link from "next/link";
@@ -14,7 +14,7 @@ export function Nav() {
 /** Also works as the Suspense fallback: without pathname no link is active. */
 export function NavBar({ pathname }: { pathname?: string }) {
   const [open, setOpen] = useState(false);
-  const { user } = useSession();
+  const { status, user } = useSession();
   const close = () => setOpen(false);
 
   useEffect(() => {
@@ -59,9 +59,15 @@ export function NavBar({ pathname }: { pathname?: string }) {
           <span className="coin"></span>
           <span>CRÉDITOS · 03</span>
         </div>
-        {user ? (
+        {status === "loading" ? (
+          // Keeps the place of the button, so the bar does not jump
+          <span className="btn ghost auth-btn pointer-events-none" aria-hidden="true">
+            <span className="invisible">Iniciar Sesión</span>
+          </span>
+        ) : user ? (
           <button type="button" className="btn ghost auth-btn" title="Cerrar sesión" onClick={signOut}>
-            {user.name} ▾
+            <span>{user.name}</span>
+            {user.role === "admin" && <span className="role-tag admin">ADMIN</span>}
           </button>
         ) : (
           <Link className="btn auth-btn" href="/acceso">
