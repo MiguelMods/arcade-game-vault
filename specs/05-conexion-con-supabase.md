@@ -116,35 +116,35 @@ Antes de escribir código, leer `route.md` y `connection.md` en `node_modules/ne
 
 **General**
 
-- [ ] `npm run build` termina sin errores, también sin las dos variables nuevas definidas.
-- [ ] `npx eslint app components lib` termina sin errores.
-- [ ] `npx --no-install next typegen && npx --no-install tsc --noEmit` termina sin errores.
-- [ ] `git diff main -- components` no muestra cambios.
-- [ ] `/acceso` y guardar una puntuación funcionan igual que antes, con `av_user` y `av_scores`.
+- [x] `npm run build` termina sin errores, también sin las dos variables nuevas definidas.
+- [x] `npx eslint app components lib` termina sin errores.
+- [x] `npx --no-install next typegen && npx --no-install tsc --noEmit` termina sin errores.
+- [x] `git diff main -- components` no muestra cambios.
+- [x] `/acceso` y guardar una puntuación funcionan igual que antes, con `av_user` y `av_scores`.
 
 **Conexión**
 
-- [ ] `GET /api/salud` responde 200 y `{"ok":true}` en `npm run dev`.
-- [ ] Responde lo mismo con `npm run build` y `npm run start`.
-- [ ] Sin una de las variables al compilar y arrancar, responde 503, y el log nombra la que falta.
-- [ ] Con una llave publicable inválida, responde 503 y `{"ok":false}`, sin el motivo en el cuerpo.
-- [ ] Con una URL que no contesta, responde 503 en menos de 7 segundos.
-- [ ] La respuesta trae `Cache-Control: no-store`.
+- [x] `GET /api/salud` responde 200 y `{"ok":true}` en `npm run dev`.
+- [x] Responde lo mismo con `npm run build` y `npm run start`.
+- [x] Sin una de las variables al compilar y arrancar, responde 503, y el log nombra la que falta.
+- [x] Con una llave publicable inválida, responde 503 y `{"ok":false}`, sin el motivo en el cuerpo.
+- [x] Con una URL que no contesta, responde 503 en menos de 7 segundos.
+- [x] La respuesta trae `Cache-Control: no-store`.
 
 **Base de datos**
 
-- [ ] `npx supabase migration list --remote` muestra la migración en local y en remoto.
-- [ ] La tabla `app_status` tiene RLS activo y exactamente una fila.
-- [ ] Con la llave publicable, insertar, cambiar o borrar en `app_status` devuelve el error `42501`.
-- [ ] Volver a generar los tipos no cambia `lib/supabase/database.types.ts`.
+- [x] `npx supabase migration list --remote` muestra la migración en local y en remoto.
+- [x] La tabla `app_status` tiene RLS activo y exactamente una fila.
+- [x] Con la llave publicable, insertar, cambiar o borrar en `app_status` devuelve el error `42501`.
+- [x] Volver a generar los tipos no cambia `lib/supabase/database.types.ts`.
 
 **Seguridad y herramientas**
 
-- [ ] `.env.local` no aparece en `git status`, y `.env.example` no tiene valores reales.
-- [ ] Buscar `sb_secret_` y `service_role` en `app`, `components`, `lib`, `.env.local` y `.mcp.json` no da resultados.
-- [ ] `.mcp.json` tiene `project_ref` y `read_only=true`, y no tiene ningún token.
-- [ ] Por MCP, leer `app_status` funciona y crear una tabla falla.
-- [ ] Las dos skills aparecen en una sesión nueva de Claude Code.
+- [x] `.env.local` no aparece en `git status`, y `.env.example` no tiene valores reales.
+- [x] Buscar `sb_secret_` y `service_role` en `app`, `components`, `lib`, `.env.local` y `.mcp.json` no da resultados.
+- [x] `.mcp.json` tiene `project_ref` y `read_only=true`, y no tiene ningún token.
+- [x] Por MCP, leer `app_status` funciona y crear una tabla falla.
+- [x] Las dos skills aparecen en una sesión nueva de Claude Code.
 
 ## Decisiones
 
