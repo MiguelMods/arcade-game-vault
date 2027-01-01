@@ -113,7 +113,7 @@ async function runAuth(
   }
 }
 
-/** Creates the account and sends the confirmation email. It does not open a session. */
+/** Creates the account and opens its session. Confirm email must be off in Supabase. */
 export function signUp(fields: SignUpFields): Promise<AuthErrorKind | null> {
   return runAuth(async (supabase) => {
     const playerName = normalizePlayerName(fields.playerName);
@@ -123,16 +123,19 @@ export function signUp(fields: SignUpFields): Promise<AuthErrorKind | null> {
     if (nameCheck.error) return "failed";
     if (!nameCheck.data) return "nameTaken";
 
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: normalizeEmail(fields.email),
       password: fields.password,
       options: { data: { player_name: playerName } },
     });
-    if (!error) return null;
+    // Without a session, Supabase still asks to confirm the email
+    if (!error) return data.session ? null : "emailNotConfirmed";
 
+    const errorKind = toAuthErrorKind(error.code);
+    if (errorKind !== "failed") return errorKind;
     // Someone may have taken the name in between, and that error has no code of its own
     const { data: isStillFree } = await checkName();
-    return isStillFree === false ? "nameTaken" : toAuthErrorKind(error.code);
+    return isStillFree === false ? "nameTaken" : "failed";
   });
 }
 
@@ -142,13 +145,6 @@ export function signIn(fields: SignInFields): Promise<AuthErrorKind | null> {
       email: normalizeEmail(fields.email),
       password: fields.password,
     });
-    return error && toAuthErrorKind(error.code);
-  });
-}
-
-export function resendConfirmation(email: string): Promise<AuthErrorKind | null> {
-  return runAuth(async (supabase) => {
-    const { error } = await supabase.auth.resend({ type: "signup", email: normalizeEmail(email) });
     return error && toAuthErrorKind(error.code);
   });
 }

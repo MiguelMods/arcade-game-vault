@@ -8,6 +8,7 @@ export type AuthErrorKind =
   | "invalidName"
   | "nameTaken"
   | "invalidEmail"
+  | "emailTaken"
   | "emptyPassword"
   | "shortPassword"
   | "longPassword"
@@ -23,6 +24,7 @@ export const AUTH_MESSAGES: Record<AuthErrorKind, string> = {
   invalidName: "Usa de 3 a 10 letras sin acentos, números o guion bajo.",
   nameTaken: "Ese nombre ya está en uso.",
   invalidEmail: "Escribe un correo válido.",
+  emailTaken: "Ese correo ya tiene cuenta. Inicia sesión.",
   emptyPassword: "Escribe tu contraseña.",
   shortPassword: "Usa al menos 8 caracteres.",
   longPassword: "La contraseña es demasiado larga.",
@@ -84,6 +86,9 @@ export function toAuthErrorKind(code: string | undefined): AuthErrorKind {
   switch (code) {
     case "invalid_credentials":
       return "invalidCredentials";
+    case "user_already_exists":
+    case "email_exists":
+      return "emailTaken";
     case "email_not_confirmed":
       return "emailNotConfirmed";
     case "over_request_rate_limit":

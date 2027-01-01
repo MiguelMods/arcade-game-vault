@@ -9,6 +9,8 @@
 
 Hoy `/acceso` acepta cualquier nombre y las puntuaciones viven en `localStorage`. Este spec crea las cuentas, los roles y la primera tabla de puntuaciones. Los permisos viven en la base, con RLS, y no en la interfaz.
 
+> **Cambio del 2027-01-01:** se quitó la confirmación por correo, porque todavía no hay un dominio propio para enviarlo. Los pasos conservan su número.
+
 Este spec gana sobre el SPEC 01 en el acceso y en guardar puntuaciones, y sobre el SPEC 04 en el modal de fin.
 
 ## Alcance
@@ -16,7 +18,7 @@ Este spec gana sobre el SPEC 01 en el acceso y en guardar puntuaciones, y sobre 
 **Dentro:**
 
 - Registro con nombre de jugador, correo y contraseña.
-- Confirmación del correo, enviada con Resend por SMTP desde el dominio del usuario.
+- Sesión abierta al registrarse, sin confirmar el correo.
 - Inicio de sesión con correo y contraseña, y cierre de sesión.
 - Roles `player` y `admin`. Toda cuenta nueva es `player`.
 - Insignia ADMIN en la barra para los administradores.
@@ -28,6 +30,7 @@ Este spec gana sobre el SPEC 01 en el acceso y en guardar puntuaciones, y sobre 
 
 **Fuera de alcance (para futuros specs):**
 
+- Confirmar el correo, y enviar correos de cuenta.
 - Activar y desactivar juegos, y cualquier página de administración.
 - Cambiar roles desde la app.
 - Recuperar o cambiar la contraseña, y cambiar correo o nombre.
@@ -142,15 +145,12 @@ Archivos:
 | Archivo                                | Cambio                                                                                            |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `lib/auth.ts`                          | Nuevo. Validación de nombre, correo y contraseña, y textos de error en español.                   |
-| `lib/session.ts`                       | Se reescribe sobre Supabase: `useSession()`, `signUp`, `signIn`, `signOut`, `resendConfirmation`. |
+| `lib/session.ts`                       | Se reescribe sobre Supabase: `useSession()`, `signUp`, `signIn`, `signOut`. |
 | `lib/playerScores.ts`                  | Nuevo. `savePlayerScore(gameId, score)` y `getBestScore(gameId)`.                                 |
-| `app/acceso/confirmar/route.ts`        | Nuevo. `GET` que recibe el enlace del correo.                                                     |
-| `app/acceso/page.tsx`                  | Lee también `?aviso=enlace`.                                                                      |
 | `components/AuthForm.tsx`              | Formularios reales, mensajes y tarjeta de cuenta.                                                 |
 | `components/Nav.tsx`                   | Insignia ADMIN y estado de carga.                                                                 |
 | `components/GamePlayer.tsx`            | Modal de fin según sesión y juego.                                                                |
 | `components/HallOfFame.tsx`            | Mejor marca real.                                                                                 |
-| `supabase/templates/confirmation.html` | Nuevo. Copia versionada del correo de confirmación.                                               |
 | `lib/supabase/database.types.ts`       | Se genera otra vez.                                                                               |
 | `lib/supabase/server.ts`               | Se corrige el comentario que anuncia `proxy.ts`.                                                  |
 | `app/globals.css`, `CLAUDE.md`         | Estilos necesarios y documentación.                                                               |
@@ -159,8 +159,9 @@ Convenciones:
 
 - Nombre: de 3 a 10 caracteres, `A-Z`, `0-9` y `_`. El formulario lo pasa a mayúsculas. Es único y no cambia.
 - Contraseña: de 8 a 72 bytes.
-- Registro, acceso y puntuaciones usan el cliente de navegador de `lib/supabase/client.ts`. Solo la ruta de confirmación usa el de servidor.
+- Registro, acceso y puntuaciones usan el cliente de navegador de `lib/supabase/client.ts`. Este spec no usa el de servidor.
 - Si la sesión existe pero el perfil no se puede leer, el nombre sale de los metadatos y el rol es `player`.
+- **Confirm email** está apagado en el panel de Supabase. Si se enciende, el registro muestra "Falta confirmar tu correo."
 - Si faltan las variables de Supabase, `useSession()` devuelve `guest` y los formularios muestran el error general.
 - Las claves `av_user` y `av_scores` dejan de usarse. No se migran ni se borran del navegador.
 
@@ -172,26 +173,16 @@ Convenciones:
 | ------------------------------------- | ----------------------------------------------------------------------------------------- |
 | Dato inválido                         | Mensaje junto al campo. No se envía nada.                                                 |
 | Enviando                              | Botón deshabilitado.                                                                      |
-| Registro aceptado                     | "Revisa tu correo", con el botón REENVIAR CORREO. No hay sesión todavía.                  |
+| Registro aceptado                     | Abre la sesión y va a `/biblioteca`.                                                       |
 | Nombre ocupado                        | "Ese nombre ya está en uso."                                                              |
-| Correo que ya tiene cuenta confirmada | El mismo "Revisa tu correo", para no revelar que existe. El texto sugiere iniciar sesión. |
+| Correo que ya tiene cuenta            | "Ese correo ya tiene cuenta. Inicia sesión."                                              |
 | Acceso correcto                       | Va a `/biblioteca` con sesión.                                                            |
 | Correo o contraseña incorrectos       | "Correo o contraseña incorrectos." No dice cuál falló.                                    |
-| Cuenta sin confirmar                  | "Falta confirmar tu correo.", con REENVIAR CORREO.                                        |
 | Demasiados intentos                   | "Demasiados intentos. Espera un momento."                                                 |
 | Cualquier otro error                  | "No se pudo completar. Intenta de nuevo." Se conserva lo escrito.                         |
 | JUGAR COMO INVITADO                   | Va a `/biblioteca` sin sesión.                                                            |
 
-REENVIAR CORREO queda deshabilitado 60 segundos después de cada envío.
-
 **`/acceso` con sesión:** tarjeta con el nombre, el rol en español (JUGADOR o ADMINISTRADOR), IR A LA BIBLIOTECA y CERRAR SESIÓN.
-
-**`/acceso/confirmar`**
-
-| Caso                         | Resultado                                                                                                  |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Enlace válido                | Confirma, abre la sesión y redirige a `/biblioteca`.                                                       |
-| Enlace vencido, usado o roto | Redirige a `/acceso?aviso=enlace`: "El enlace no es válido o ya se usó. Si ya confirmaste, inicia sesión." |
 
 **FIN DEL JUEGO**
 
@@ -216,21 +207,14 @@ REENVIAR CORREO queda deshabilitado 60 segundos después de cada envío.
 
 ## Plan de implementación
 
-Antes de escribir código, leer `guides/preserving-ui-state.md` y `api-reference/file-conventions/route.md` en `node_modules/next/dist/docs/app/`, y las guías de Supabase sobre Next.js y plantillas de correo. Invocar `frontend-design` antes de los pasos 6 a 9.
+Antes de escribir código, leer `guides/preserving-ui-state.md` y `api-reference/file-conventions/route.md` en `node_modules/next/dist/docs/app/`, y la guía de Supabase sobre Next.js. Invocar `frontend-design` antes de los pasos 6 a 9.
 
-1. **Correo (lo hace el usuario, con guía).** Crear `supabase/templates/confirmation.html`, en español, con el enlace `{{ .SiteURL }}/acceso/confirmar?token_hash={{ .TokenHash }}&type=email`. El usuario verifica su dominio en Resend y crea una llave solo para SMTP. En el panel de Supabase configura:
-   - SMTP: `smtp.resend.com`, puerto `465`, usuario `resend`, y un remitente de su dominio.
-   - Confirmación de correo activada y contraseña mínima de 8.
-   - Site URL: `http://localhost:3000`, hasta que la app se publique.
-   - La plantilla de confirmación, pegada desde el archivo.
-
-   Prueba: el panel conserva los cuatro ajustes y Resend muestra el dominio verificado.
-
+1. **Panel (lo hace el usuario).** En Supabase, apagar **Confirm email** y poner la contraseña mínima en 8. Prueba: el panel conserva los dos ajustes.
 2. **Perfiles.** Crear la primera migración con el SQL de este spec. Revisar con `--dry-run`, pedir el visto bueno del usuario y aplicar con `npx supabase db push --remote`. Prueba: `profiles` aparece con RLS activo, y la app sigue igual.
 3. **Puntuaciones.** Lo mismo con la segunda migración. Después, generar los tipos. Prueba: el chequeo de tipos pasa y `database.types.ts` contiene `profiles` y `scores`.
 4. **Validación.** Crear `lib/auth.ts`. Prueba: el chequeo de tipos pasa.
-5. **Confirmación.** Crear `app/acceso/confirmar/route.ts` con `verifyOtp`. Solo acepta `type=email`, y sus destinos son fijos. Prueba: abrirla sin parámetros redirige a `/acceso?aviso=enlace`.
-6. **Sesión y formularios.** Reescribir `lib/session.ts` y adaptar sus usos en `AuthForm.tsx`, `Nav.tsx`, `GamePlayer.tsx` y `HallOfFame.tsx`. Conectar registro, acceso y reenvío, y quitar los botones sociales. `saveScore()` se conserva hasta el paso 8. Prueba: registrarse, confirmar, salir y volver a entrar.
+5. **Retirado.** Era la ruta de confirmación por correo.
+6. **Sesión y formularios.** Reescribir `lib/session.ts` y adaptar sus usos en `AuthForm.tsx`, `Nav.tsx`, `GamePlayer.tsx` y `HallOfFame.tsx`. Conectar registro y acceso, y quitar los botones sociales. `saveScore()` se conserva hasta el paso 8. Prueba: registrarse, salir y volver a entrar.
 7. **Cuenta e insignia.** Agregar la tarjeta de `/acceso`, la insignia ADMIN y el estado de carga de la barra. Prueba: cerrar sesión funciona a 375 px.
 8. **Guardar.** Crear `lib/playerScores.ts` y cambiar el modal de `GamePlayer.tsx`. Borrar `saveScore()` y todo uso de `localStorage` en `lib/session.ts`. Prueba: una partida guardada aparece en la tabla `scores`.
 9. **Mejor marca.** Leerla en `HallOfFame.tsx` al entrar y al cambiar de juego. Ignorar respuestas de un juego que ya no está elegido. Prueba: `/salon` muestra la marca recién guardada.
@@ -256,21 +240,16 @@ Antes de escribir código, leer `guides/preserving-ui-state.md` y `api-reference
 
 **Registro**
 
-- [ ] Un registro válido muestra "Revisa tu correo" y no abre sesión.
-- [ ] El correo llega a una dirección que no es la del dueño de Resend ni de su equipo.
-- [ ] El enlace abre `/biblioteca` con sesión, también en otro navegador.
-- [ ] Abrir el mismo enlace por segunda vez lleva a `/acceso` con el aviso de enlace.
+- [ ] Un registro válido abre `/biblioteca` con sesión, sin enviar correo.
 - [ ] La cuenta nueva tiene rol `player`, aunque el registro envíe `role: "admin"` en los metadatos.
 - [ ] Un nombre ya usado muestra "Ese nombre ya está en uso.", también escrito en minúsculas.
 - [ ] Un nombre de 2 caracteres, un correo inválido o una contraseña de 7 caracteres no envían nada.
-- [ ] Registrar un correo ya confirmado muestra lo mismo que uno nuevo.
-- [ ] REENVIAR CORREO manda otro correo y queda deshabilitado 60 segundos.
+- [ ] Registrar un correo que ya tiene cuenta muestra "Ese correo ya tiene cuenta. Inicia sesión."
 
 **Sesión**
 
 - [ ] Con datos correctos se entra a `/biblioteca`, y la barra muestra el nombre.
 - [ ] Un correo inexistente y una contraseña incorrecta muestran el mismo mensaje.
-- [ ] Una cuenta sin confirmar no entra y ve REENVIAR CORREO.
 - [ ] La sesión sigue abierta al recargar y al cerrar y abrir el navegador.
 - [ ] Cerrar sesión en una pestaña la cierra en las otras pestañas del mismo navegador.
 - [ ] `/acceso` con sesión muestra la tarjeta de cuenta, no el formulario.
@@ -299,16 +278,14 @@ Antes de escribir código, leer `guides/preserving-ui-state.md` y `api-reference
 **Seguridad**
 
 - [ ] Buscar `sb_secret_` y `service_role` en `app`, `components`, `lib` y `.env.local` no da resultados.
-- [ ] Ni la llave SMTP ni el correo del administrador aparecen en git.
+- [ ] El correo del administrador no aparece en git.
 - [ ] El revisor de seguridad de Supabase no muestra avisos nuevos, salvo el de `is_player_name_available`.
 
 ## Decisiones
 
 - **Sí:** cuentas y guardar puntuaciones en un solo spec. Guardar es lo que distingue a un jugador de un invitado.
 - **Sí:** entrar con correo. **No:** entrar con usuario, porque exige la llave secreta para buscar el correo.
-- **Sí:** confirmar el correo. **No:** acceso inmediato, porque alguien podría registrar un correo ajeno.
-- **Sí:** SMTP de Resend. **No:** el correo incluido de Supabase, porque solo llega al equipo y manda 2 por hora.
-- **Sí:** `token_hash` en el enlace. El enlace normal solo funciona en el navegador donde se hizo el registro.
+- **No:** confirmar el correo, por ahora. Exige un dominio propio, y todavía no hay. Conviene activarlo antes de abrir la app al público.
 - **Sí:** rol en `profiles`. **No:** en `user_metadata`, porque el usuario puede editarlo. **No:** en el JWT, porque tarda en actualizarse y nada lo necesita aún.
 - **Sí:** valores `player` y `admin` en inglés, como el resto del código. La interfaz los muestra en español.
 - **Sí:** enum para el rol. Solo hay dos valores, y los tipos generados los conocen.
@@ -323,7 +300,7 @@ Antes de escribir código, leer `guides/preserving-ui-state.md` y `api-reference
 - **Sí:** cerrar sesión solo en el navegador actual. **No:** en todos los dispositivos.
 - **Sí:** guardar solo ROCAS. **No:** los ocho, porque los otros siete inventan sus puntos.
 - **Sí:** guardar con botón. **No:** automático. El jugador decide, como hoy.
-- **Sí:** perder la partida del invitado. **No:** esperar al login, porque la confirmación por correo complica ese caso.
+- **Sí:** perder la partida del invitado. **No:** esperar al login, porque habría que guardar esa partida mientras la persona entra.
 - **No:** migrar `av_scores`. Son puntuaciones locales, sin dueño y en su mayoría simuladas.
 - **Sí:** quitar los botones sociales. Un botón que no hace nada confunde en un login real.
 
@@ -335,10 +312,9 @@ Antes de escribir código, leer `guides/preserving-ui-state.md` y `api-reference
 | Quien olvida su contraseña pierde el acceso.                            | Se acepta hasta el spec de recuperación, que conviene hacer pronto.                  |
 | Si falla el trigger, nadie puede registrarse.                           | Validar antes de enviar y probar un registro real justo después de la migración.     |
 | Dos personas piden el mismo nombre a la vez.                            | La restricción `unique` rechaza una. Tras un error, volver a consultar el nombre.    |
-| Una cuenta sin confirmar ocupa un nombre.                               | Se acepta. Se borra a mano desde el panel si hace falta.                             |
-| Un antivirus de correo abre el enlace antes que la persona.             | La cuenta queda confirmada igual. El aviso invita a iniciar sesión.                  |
-| El correo cae en spam o supera el límite de envío.                      | Dominio verificado, botón de reenvío y límite ajustable en el panel.                 |
-| Site URL apunta a `localhost` al publicar la app.                       | Cambiarla en el panel antes de publicar. Se anota en `CLAUDE.md`.                    |
+| Alguien se registra con un correo ajeno, y ese correo queda ocupado. | Se acepta hasta confirmar correos. La cuenta se borra a mano desde el panel. |
+| El registro revela si un correo ya tiene cuenta. | Se acepta: sin confirmación, Supabase responde distinto. |
+| Un correo mal escrito no se nota, y no servirá para recuperar la cuenta. | Se acepta hasta confirmar correos. |
 | Una cuenta creada desde el panel falla, porque no lleva `player_name`.  | Crear las cuentas siempre desde `/acceso`. Se anota en `CLAUDE.md`.                  |
 | La red falla después de guardar, y el reintento crea una fila repetida. | Se acepta: la mejor marca no cambia.                                                 |
 | Next.js oculta rutas sin desmontarlas, y quedan contraseñas escritas.   | Conservar la limpieza con `useLayoutEffect` de `AuthForm.tsx`.                       |
@@ -347,6 +323,7 @@ Antes de escribir código, leer `guides/preserving-ui-state.md` y `api-reference
 
 - Activar y desactivar juegos, y páginas de administración.
 - Cambiar roles desde la app.
+- Confirmar el correo.
 - Recuperar contraseña, editar perfil y borrar cuenta.
 - Login con Google o GitHub.
 - Tablas globales reales.
