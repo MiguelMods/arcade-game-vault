@@ -11,7 +11,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 # Type-check; typegen first, because route types such as LayoutProps are generated
 npx --no-install next typegen && npx --no-install tsc --noEmit
+
+# Supabase. CLI 3 works on a local stack by default, so always pass --remote
+npx supabase migration new <name>
+npx supabase db push --remote --dry-run   # review, then ask the user before the real push
+npx supabase db push --remote
+npx supabase migration list --remote
+
+# After each migration. Run it from Git Bash: PowerShell may add a BOM
+npx supabase gen types typescript --remote --schema public > lib/supabase/database.types.ts
 ```
+
+The `--remote` commands need `npx supabase login` and `npx supabase link --project-ref <ref>` once per machine; the user runs both.
 
 No test runner is configured. Run commands from the repo root: `next typegen` writes a `.next/` folder into whatever directory it runs in.
 
@@ -28,8 +39,17 @@ Every screen of both prototypes is ported, visuals only (`specs/01-mvp-pantallas
 - Library and hall of fame keep their state on navigation on purpose. The player, the auth form and the contact form reset theirs in a `useLayoutEffect` cleanup, because hidden routes are not unmounted.
 - The contact form emails the team through Resend and stores nothing. `components/ContactForm.tsx` calls the Server Action in `app/acerca/actions.ts`; both validate with `lib/contact.ts`. The hidden `website` field is a honeypot: when filled, the action answers `ok: true` without sending.
 - That action needs two server-only variables in `.env.local` (names in `.env.example`): `RESEND_API_KEY` and `CONTACT_TO_EMAIL`. Without them the build passes and the form shows its send error. The test sender only delivers to the owner of the Resend account.
+- Supabase is connected (`specs/05-conexion-con-supabase.md`), but no screen uses it: login and scores are still simulated in `localStorage`. Only `GET /api/salud` reads it: 200 `{"ok":true}`, or 503 `{"ok":false}` with the reason only in the server log, prefixed `[supabase]`.
+- `lib/supabase/server.ts` and `lib/supabase/client.ts` each export `createClient()`, for the server (async) and the browser. Create the server one on every request, never at module level. `database.types.ts` is generated; do not edit it.
+- Both clients need `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`. They are public on purpose and fixed at build time. Never use a secret key. Without them the build passes and `/api/salud` answers 503.
 - `components/Reveal.tsx` shows a block on scroll. Its hiding rule in `app/globals.css` only applies with JavaScript on and without reduced motion.
 - Read `params` and `searchParams` inside `<Suspense>`, even with `generateStaticParams`; otherwise `next dev` logs an error.
+
+### Database rules
+
+- Change the database only with migrations in `supabase/migrations/`, never from the dashboard or through MCP (the server in `.mcp.json` is read only). This wins over the `supabase` skill, which suggests `execute_sql`. Never edit an applied migration; add a new one.
+- Every new table enables RLS and sets its explicit `grant` in the same migration. The publishable key is visible, so a table without RLS may be open to everyone.
+- SQL names use `snake_case`; TypeScript stays in camelCase and PascalCase. <!-- Claude Touch This -->
 
 ### Product spec and prototype
 
