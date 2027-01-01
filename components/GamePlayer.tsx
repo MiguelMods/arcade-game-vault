@@ -1,20 +1,22 @@
-// Claude Touch This: player for all games. ROCAS is playable (SPEC 04), the other seven are simulated
+// Claude Touch This: player for all games. ROCAS is playable (SPEC 04) and saves scores (SPEC 06), the other seven are simulated
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PixelArrow, RocasGame, type RocasHandle, RocasTouchControls } from "@/components/RocasGame";
 import type { Game } from "@/lib/games";
+import { savePlayerScore } from "@/lib/playerScores";
 import type { RocasStats } from "@/lib/rocas";
-import { saveScore, useSession } from "@/lib/session";
+import { type Session, useSession } from "@/lib/session";
 
 const LIVES = 3;
 const POINTS_PER_LEVEL = 2500;
 const TICK_MS = 220;
-const MAX_NAME_LENGTH = 10;
 
 // Claude Touch This: replaces the old paused and over flags (SPEC 04)
 type PlayerPhase = "ready" | "playing" | "paused" | "over";
+
+type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
 const ROCAS_CONTROLS = [
   {
@@ -41,18 +43,19 @@ const ROCAS_CONTROLS = [
 const ROCAS_START: RocasStats = { score: 0, lives: LIVES, level: 1, isOver: false };
 
 export function GamePlayer({ game }: { game: Game }) {
-  const { user } = useSession();
+  const session = useSession();
   const [fakeScore, setFakeScore] = useState(0);
   const isRocas = game.id === "rocas";
   const startPhase: PlayerPhase = isRocas ? "ready" : "playing";
   const [phase, setPhase] = useState<PlayerPhase>(startPhase);
   const [rocasStats, setRocasStats] = useState(ROCAS_START);
   const [matchId, setMatchId] = useState(0);
-  const [saved, setSaved] = useState(false);
-  const [typedName, setTypedName] = useState<string | null>(null);
+  // Tied to its match, so a late answer never marks the next one as saved
+  const [save, setSave] = useState<{ matchId: number; status: SaveStatus }>({ matchId: 0, status: "idle" });
   const modalRef = useRef<HTMLDivElement>(null);
   const rocasRef = useRef<RocasHandle>(null);
-  const playerName = typedName ?? user?.name ?? "INVITADO";
+  const playerName = session.user?.name ?? "INVITADO";
+  const saveStatus = save.matchId === matchId ? save.status : "idle";
   const { score, lives, level } = isRocas
     ? rocasStats
     : { score: fakeScore, lives: LIVES, level: 1 + Math.floor(fakeScore / POINTS_PER_LEVEL) };
@@ -107,21 +110,18 @@ export function GamePlayer({ game }: { game: Game }) {
     setRocasStats(ROCAS_START);
     setMatchId((current) => current + 1);
     setPhase(nextPhase);
-    setSaved(false);
   };
 
   // The page is hidden, not unmounted, on navigation: leave a new game ready
   useLayoutEffect(() => {
-    return () => {
-      restart(startPhase);
-      setTypedName(null);
-    };
+    return () => restart(startPhase);
   }, [startPhase]);
 
-  const handleSave = (event: FormEvent) => {
-    event.preventDefault();
-    saveScore({ game: game.id, score, name: playerName });
-    setSaved(true);
+  const handleSave = async () => {
+    if (saveStatus === "saving" || saveStatus === "saved") return;
+    setSave({ matchId, status: "saving" });
+    const isSaved = await savePlayerScore(game.id, score);
+    setSave((current) => (current.matchId === matchId ? { matchId, status: isSaved ? "saved" : "failed" } : current));
   };
 
   return (
@@ -249,22 +249,10 @@ export function GamePlayer({ game }: { game: Game }) {
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{score.toLocaleString("es-ES")}</div>
-            {saved ? (
-              <div className="toast-saved" role="status">
-                ▸ PUNTUACIÓN GUARDADA_
-              </div>
+            {isRocas ? (
+              <SaveScore session={session} status={saveStatus} onSave={handleSave} />
             ) : (
-              <form className="input-row max-[480px]:flex-wrap" onSubmit={handleSave}>
-                <input
-                  value={playerName}
-                  onChange={(event) => setTypedName(event.target.value.toUpperCase().slice(0, MAX_NAME_LENGTH))}
-                  placeholder="TUS INICIALES"
-                  aria-label="Tus iniciales"
-                />
-                <button type="submit" className="btn yellow">
-                  GUARDAR PUNTUACIÓN
-                </button>
-              </form>
+              <p className="save-note">Juego de demostración: todavía no guarda puntuaciones.</p>
             )}
             <div className="actions">
               <button type="button" className="btn" onClick={() => restart("playing")}>
@@ -278,5 +266,36 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       )}
     </div>
+  );
+}
+
+function SaveScore({ session, status, onSave }: { session: Session; status: SaveStatus; onSave: () => void }) {
+  if (status === "saved") {
+    return (
+      <div className="toast-saved" role="status">
+        ▸ PUNTUACIÓN GUARDADA_
+      </div>
+    );
+  }
+  if (session.status === "loading") return null;
+  if (session.status === "guest") {
+    return (
+      <p className="save-note">
+        <Link href="/acceso">Inicia sesión</Link> para guardar tus próximas puntuaciones.
+      </p>
+    );
+  }
+  return (
+    <>
+      <div className="save-name">{session.user.name}</div>
+      <button type="button" className="btn yellow" disabled={status === "saving"} onClick={onSave}>
+        GUARDAR PUNTUACIÓN
+      </button>
+      {status === "failed" && (
+        <p className="save-note error" role="alert">
+          No se pudo guardar. Intenta de nuevo.
+        </p>
+      )}
+    </>
   );
 }

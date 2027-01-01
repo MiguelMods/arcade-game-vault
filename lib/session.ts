@@ -1,4 +1,4 @@
-// Claude Touch This: real accounts on Supabase (SPEC 06). Scores stay in localStorage until step 8
+// Claude Touch This: real accounts on Supabase (SPEC 06)
 "use client";
 
 import type { User } from "@supabase/supabase-js";
@@ -155,24 +155,4 @@ export function signOut(): Promise<AuthErrorKind | null> {
     const { error } = await supabase.auth.signOut({ scope: "local" });
     return error && toAuthErrorKind(error.code);
   });
-}
-
-export type SavedScore = {
-  game: string;
-  score: number;
-  name: string;
-  at: number;
-};
-
-const SCORES_KEY = "av_scores";
-
-/** Old browser-only scores. Step 8 replaces this with the scores table. */
-export function saveScore(entry: Omit<SavedScore, "at">) {
-  try {
-    const stored: unknown = JSON.parse(localStorage.getItem(SCORES_KEY) ?? "[]");
-    const scores: unknown[] = Array.isArray(stored) ? stored : [];
-    localStorage.setItem(SCORES_KEY, JSON.stringify([...scores, { ...entry, at: Date.now() }]));
-  } catch {
-    // The browser may block localStorage: the app goes on without saving
-  }
 }

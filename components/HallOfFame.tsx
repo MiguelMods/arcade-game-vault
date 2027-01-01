@@ -1,9 +1,10 @@
-// Claude Touch This: hall of fame with game tabs, podium and table, ported from the prototype
+// Claude Touch This: hall of fame ported from the prototype. Only the best score of the player is real (SPEC 06)
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GAMES } from "@/lib/games";
+import { type BestScoreResult, getBestScore } from "@/lib/playerScores";
 import { type ScoreRow, seededScores } from "@/lib/scores";
 import { useSession } from "@/lib/session";
 
@@ -14,6 +15,8 @@ const PHONE_COLUMNS = "max-[480px]:grid-cols-[40px_1fr_86px_76px]";
 
 const formatRank = (rank: number) => String(rank).padStart(2, "0");
 const formatScore = (score: number) => score.toLocaleString("es-ES");
+const formatDate = (isoDate: string) =>
+  new Date(isoDate).toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
 
 function PodiumSlot({ row, medal }: { row: ScoreRow; medal: "gold" | "silver" | "bronze" }) {
   const isChampion = medal === "gold";
@@ -36,15 +39,54 @@ function PodiumSlot({ row, medal }: { row: ScoreRow; medal: "gold" | "silver" | 
   );
 }
 
+function PlayerBest(props: { name: string; gameTitle: string; result: BestScoreResult | null; delayMs: number }) {
+  const { name, gameTitle, result, delayMs } = props;
+  if (!result) return <div className="tr you-label">▸ CARGANDO TU MARCA…</div>;
+  if (!result.ok) return <div className="tr you-label">▸ No se pudo cargar tu marca.</div>;
+  if (!result.best) return <div className="tr you-label">▸ AÚN NO TIENES MARCA EN {gameTitle}</div>;
+  return (
+    <>
+      <div className="tr you-label">▸ TU MEJOR MARCA EN {gameTitle}</div>
+      <div className={`tr you ${PHONE_COLUMNS}`} style={{ animationDelay: `${delayMs}ms` }}>
+        {/* No rank yet: the table above is still simulated */}
+        <div className="rk" style={{ color: "var(--yellow)" }}>
+          —
+        </div>
+        <div className="pl" style={{ color: "var(--yellow)" }}>
+          {name}
+        </div>
+        <div className="sc" style={{ color: "var(--yellow)", textShadow: "0 0 6px rgba(245,255,0,0.5)" }}>
+          {formatScore(result.best.score)}
+        </div>
+        <div className="dt">{formatDate(result.best.createdAt)}</div>
+      </div>
+    </>
+  );
+}
+
 export function HallOfFame() {
   const { user } = useSession();
   const [game, setGame] = useState(GAMES[0]);
   const rows = seededScores(game.id.length * 23 + 7, 12);
   const [first, second, third] = rows;
 
-  // Mock personal best: it does not read the scores saved by the player
-  const userRank = 8 + (game.id.length % 4);
-  const userScore = rows[5].score - 2400;
+  const userId = user?.id;
+  const gameId = game.id;
+  const [loaded, setLoaded] = useState<{ userId: string; gameId: string; result: BestScoreResult } | null>(null);
+  // An answer for another game or account does not count
+  const bestResult = loaded?.userId === userId && loaded?.gameId === gameId ? loaded.result : null;
+
+  // Also runs each time the page is shown again, so a score saved meanwhile appears
+  useEffect(() => {
+    if (!userId) return;
+    let isCurrent = true;
+    getBestScore(gameId).then((result) => {
+      if (isCurrent) setLoaded({ userId, gameId, result });
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [userId, gameId]);
 
   return (
     <div className="av-hall fade-in">
@@ -94,23 +136,7 @@ export function HallOfFame() {
             <div className="dt">{row.date}</div>
           </div>
         ))}
-        {user && (
-          <>
-            <div className="tr you-label">▸ TU MEJOR MARCA EN {game.title}</div>
-            <div className={`tr you ${PHONE_COLUMNS}`} style={{ animationDelay: `${(rows.length + 1) * ROW_DELAY_MS}ms` }}>
-              <div className="rk" style={{ color: "var(--yellow)" }}>
-                #{formatRank(userRank)}
-              </div>
-              <div className="pl" style={{ color: "var(--yellow)" }}>
-                {user.name}
-              </div>
-              <div className="sc" style={{ color: "var(--yellow)", textShadow: "0 0 6px rgba(245,255,0,0.5)" }}>
-                {formatScore(userScore)}
-              </div>
-              <div className="dt">11/05/2026</div>
-            </div>
-          </>
-        )}
+        {user && <PlayerBest name={user.name} gameTitle={game.title} result={bestResult} delayMs={(rows.length + 1) * ROW_DELAY_MS} />}
       </div>
 
       <div style={{ textAlign: "center", marginTop: 32 }}>

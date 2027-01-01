@@ -17,7 +17,7 @@ export async function createClient() {
         try {
           cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
         } catch {
-          // Server Components cannot write cookies. The login spec will refresh sessions in proxy.ts
+          // Server Components cannot write cookies. The browser client refreshes the session (SPEC 06)
         }
       },
     },

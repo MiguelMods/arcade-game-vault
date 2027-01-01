@@ -29,25 +29,35 @@ No test runner is configured. Run commands from the repo root: `next typegen` wr
 ## Architecture
 
 <!-- Claude Touch This: refreshed after SPEC 01 -->
-Every screen of both prototypes is ported, visuals only (`specs/01-mvp-pantallas-visuales.md`, and `specs/02-inicio-y-acerca-de.md` for the landing and about pages). SPEC 02 wins where they differ: the library is no longer at `/`. The contact form is the exception to "visuals only": it sends real email (`specs/03-envio-de-contacto-con-resend.md`, which wins over SPEC 02 on that form). Only ROCAS is playable (`specs/04-rocas-jugable.md`, which wins over SPEC 01 on its player). The other seven games are simulated: their score goes up on a timer.
+Every screen of both prototypes is ported, visuals only (`specs/01-mvp-pantallas-visuales.md`, and `specs/02-inicio-y-acerca-de.md` for the landing and about pages). SPEC 02 wins where they differ: the library is no longer at `/`. The contact form is the exception to "visuals only": it sends real email (`specs/03-envio-de-contacto-con-resend.md`, which wins over SPEC 02 on that form). Only ROCAS is playable (`specs/04-rocas-jugable.md`, which wins over SPEC 01 on its player). The other seven games are simulated: their score goes up on a timer. Accounts and ROCAS scores are real (`specs/06-login-y-roles.md`, which wins over SPEC 01 on access and saving, and over SPEC 04 on the end modal).
 
 - `app/` holds thin routes: `/` (landing), `/biblioteca`, `/juego/[id]`, `/juego/[id]/jugar`, `/acceso`, `/salon`, `/acerca`, plus a themed `not-found.tsx`. Screens live in `components/`, except the detail and about screens, which are Server Components inside their routes. "Back" links go to `/biblioteca`, not `/`.
-- `/acceso?modo=registro` opens the sign up tab.
-- `lib/games.ts`, `lib/scores.ts` and `lib/activity.ts` (landing activity) hold the mock data. `lib/session.ts` is the only module that touches `localStorage`: fake login (`av_user`) and saved scores (`av_scores`), which no leaderboard reads.
+- `/acceso?modo=registro` opens the sign up tab. With a session, `/acceso` shows the account card instead of the form.
+- `lib/games.ts`, `lib/scores.ts` and `lib/activity.ts` (landing activity) hold the mock data: every leaderboard is still simulated, except the player's own best score in `/salon`. Nothing uses `localStorage`.
+- `lib/session.ts` holds the session: `useSession()` returns `loading`, `guest` or `signedIn`, plus `signUp`, `signIn` and `signOut` (this browser only). Without the Supabase variables everyone is a guest. `lib/auth.ts` has the field rules and the Spanish error texts.
+- `lib/playerScores.ts` saves and reads the scores of the signed in player. Only ROCAS saves: the `scores` table rejects any other game. Scores can be faked through the API, so solve that before making real global leaderboards.
 - `lib/rocas.ts` is the ROCAS engine: rules and canvas drawing in an 800×600 space, with no React, `window`, `document` or `localStorage`. `components/RocasGame.tsx` runs it: frame loop, keyboard, focus and touch buttons. A new match is a new `key`.
 - `components/GamePlayer.tsx` serves all eight games and checks `game.id === "rocas"` for the real one. It owns the phase (`ready`, `playing`, `paused`, `over`); only ROCAS starts in `ready` and pauses by itself when the window loses focus.
 - Library and hall of fame keep their state on navigation on purpose. The player, the auth form and the contact form reset theirs in a `useLayoutEffect` cleanup, because hidden routes are not unmounted.
 - The contact form emails the team through Resend and stores nothing. `components/ContactForm.tsx` calls the Server Action in `app/acerca/actions.ts`; both validate with `lib/contact.ts`. The hidden `website` field is a honeypot: when filled, the action answers `ok: true` without sending.
 - That action needs two server-only variables in `.env.local` (names in `.env.example`): `RESEND_API_KEY` and `CONTACT_TO_EMAIL`. Without them the build passes and the form shows its send error. The test sender only delivers to the owner of the Resend account.
-- Supabase is connected (`specs/05-conexion-con-supabase.md`), but no screen uses it: login and scores are still simulated in `localStorage`. Only `GET /api/salud` reads it: 200 `{"ok":true}`, or 503 `{"ok":false}` with the reason only in the server log, prefixed `[supabase]`.
+- Supabase is connected (`specs/05-conexion-con-supabase.md`). Accounts and scores use the browser client; the server one is only used by `GET /api/salud`: 200 `{"ok":true}`, or 503 `{"ok":false}` with the reason only in the server log, prefixed `[supabase]`.
 - `lib/supabase/server.ts` and `lib/supabase/client.ts` each export `createClient()`, for the server (async) and the browser. Create the server one on every request, never at module level. `database.types.ts` is generated; do not edit it.
 - Both clients need `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`. They are public on purpose and fixed at build time. Never use a secret key. Without them the build passes and `/api/salud` answers 503.
 - `components/Reveal.tsx` shows a block on scroll. Its hiding rule in `app/globals.css` only applies with JavaScript on and without reduced motion.
 - Read `params` and `searchParams` inside `<Suspense>`, even with `generateStaticParams`; otherwise `next dev` logs an error.
 
+### Accounts and roles
+
+- Roles are `player` and `admin`, in `profiles.role`. Every new account is a `player`, and the app cannot change a role. The only difference today is the ADMIN badge. Permissions live in the database (RLS and grants), not in the UI.
+- A trigger on `auth.users` creates the profile from the `player_name` sent at sign up. Create accounts only from `/acceso`: one created in the dashboard fails, because it has no `player_name`.
+- In the Supabase dashboard, **Confirm email** must be off and the minimum password length is 8. There is no email confirmation because there is no domain to send from yet; turn it on before opening the app to the public, and build its screens again.
+- There is no `proxy.ts`: no server screen reads the session, and the browser client refreshes it. Add it with the first server page that needs a session.
+
 ### Database rules
 
 - Change the database only with migrations in `supabase/migrations/`, never from the dashboard or through MCP (the server in `.mcp.json` is read only). This wins over the `supabase` skill, which suggests `execute_sql`. Never edit an applied migration; add a new one.
+- Only exception: the user makes an admin by hand in the SQL Editor, since it changes data and the name must not end up in git: `update public.profiles set role = 'admin' where player_name = '<NAME>';`
 - Every new table enables RLS and sets its explicit `grant` in the same migration. The publishable key is visible, so a table without RLS may be open to everyone.
 - SQL names use `snake_case`; TypeScript stays in camelCase and PascalCase. <!-- Claude Touch This -->
 

@@ -1,4 +1,4 @@
-// Claude Touch This: ROCAS engine (SPEC 04). No React, no window, document or localStorage here.
+// Claude Touch This: ROCAS engine (SPEC 04). No React, window, document or browser storage here.
 export const ROCAS_WIDTH = 800;
 export const ROCAS_HEIGHT = 600;
 
