@@ -33,15 +33,73 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          created_at: string
+          id: string
+          player_name: string
+          role: Database["public"]["Enums"]["user_role"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id: string
+          player_name: string
+          role?: Database["public"]["Enums"]["user_role"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          player_name?: string
+          role?: Database["public"]["Enums"]["user_role"]
+        }
+        Relationships: []
+      }
+      scores: {
+        Row: {
+          created_at: string
+          game_id: string
+          id: number
+          score: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          game_id: string
+          id?: never
+          score: number
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          game_id?: string
+          id?: never
+          score?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scores_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_player_name_available: {
+        Args: { candidate: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      user_role: "player" | "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -168,6 +226,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      user_role: ["player", "admin"],
+    },
   },
 } as const
