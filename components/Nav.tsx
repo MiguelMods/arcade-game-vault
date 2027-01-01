@@ -14,7 +14,7 @@ export function Nav() {
 /** Also works as the Suspense fallback: without pathname no link is active. */
 export function NavBar({ pathname }: { pathname?: string }) {
   const [open, setOpen] = useState(false);
-  const user = useSession();
+  const { user } = useSession();
   const close = () => setOpen(false);
 
   useEffect(() => {

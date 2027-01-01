@@ -37,7 +37,7 @@ function PodiumSlot({ row, medal }: { row: ScoreRow; medal: "gold" | "silver" | 
 }
 
 export function HallOfFame() {
-  const user = useSession();
+  const { user } = useSession();
   const [game, setGame] = useState(GAMES[0]);
   const rows = seededScores(game.id.length * 23 + 7, 12);
   const [first, second, third] = rows;

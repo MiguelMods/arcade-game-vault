@@ -41,7 +41,7 @@ const ROCAS_CONTROLS = [
 const ROCAS_START: RocasStats = { score: 0, lives: LIVES, level: 1, isOver: false };
 
 export function GamePlayer({ game }: { game: Game }) {
-  const user = useSession();
+  const { user } = useSession();
   const [fakeScore, setFakeScore] = useState(0);
   const isRocas = game.id === "rocas";
   const startPhase: PlayerPhase = isRocas ? "ready" : "playing";
