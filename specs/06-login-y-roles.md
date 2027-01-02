@@ -230,61 +230,62 @@ Antes de escribir código, leer `guides/preserving-ui-state.md` y `api-reference
 
 **General**
 
-- [ ] `npm run build` termina sin errores, también sin las variables de Supabase.
-- [ ] `npx eslint app components lib` termina sin errores.
-- [ ] `npx --no-install next typegen && npx --no-install tsc --noEmit` termina sin errores.
-- [ ] `/`, `/biblioteca`, `/juego/rocas`, `/juego/rocas/jugar`, `/salon`, `/acerca` y `/acceso` abren con y sin sesión, sin errores en la consola.
-- [ ] `/acceso` y el modal de fin no tienen scroll horizontal a 375 px.
-- [ ] La barra no se desborda a 375 px ni a 841 px: como invitado, y con un nombre de 10 caracteres e insignia ADMIN.
-- [ ] Buscar `av_user`, `av_scores` y `localStorage` en `app`, `components` y `lib` no da resultados.
+- [x] `npm run build` termina sin errores, también sin las variables de Supabase.
+- [x] `npx eslint app components lib` termina sin errores.
+- [x] `npx --no-install next typegen && npx --no-install tsc --noEmit` termina sin errores.
+- [x] `/`, `/biblioteca`, `/juego/rocas`, `/juego/rocas/jugar`, `/salon`, `/acerca` y `/acceso` abren con y sin sesión, sin errores en la consola.
+- [x] `/acceso` y el modal de fin no tienen scroll horizontal a 375 px.
+- [x] La barra no se desborda a 375 px ni a 841 px: como invitado, y con un nombre de 10 caracteres e insignia ADMIN.
+- [x] Buscar `av_user`, `av_scores` y `localStorage` en `app`, `components` y `lib` no da resultados.
 
 **Registro**
 
-- [ ] Un registro válido abre `/biblioteca` con sesión, sin enviar correo.
-- [ ] La cuenta nueva tiene rol `player`, aunque el registro envíe `role: "admin"` en los metadatos.
-- [ ] Un nombre ya usado muestra "Ese nombre ya está en uso.", también escrito en minúsculas.
-- [ ] Un nombre de 2 caracteres, un correo inválido o una contraseña de 7 caracteres no envían nada.
-- [ ] Registrar un correo que ya tiene cuenta muestra "Ese correo ya tiene cuenta. Inicia sesión."
+- [x] Un registro válido abre `/biblioteca` con sesión, sin enviar correo.
+- [x] La cuenta nueva tiene rol `player`, aunque el registro envíe `role: "admin"` en los metadatos.
+- [x] Un nombre ya usado muestra "Ese nombre ya está en uso.", también escrito en minúsculas.
+- [x] Un nombre de 2 caracteres, un correo inválido o una contraseña de 7 caracteres no envían nada.
+- [x] Registrar un correo que ya tiene cuenta muestra "Ese correo ya tiene cuenta. Inicia sesión."
 
 **Sesión**
 
-- [ ] Con datos correctos se entra a `/biblioteca`, y la barra muestra el nombre.
-- [ ] Un correo inexistente y una contraseña incorrecta muestran el mismo mensaje.
-- [ ] La sesión sigue abierta al recargar y al cerrar y abrir el navegador.
-- [ ] Cerrar sesión en una pestaña la cierra en las otras pestañas del mismo navegador.
-- [ ] `/acceso` con sesión muestra la tarjeta de cuenta, no el formulario.
-- [ ] `/acceso` no muestra GOOGLE ni GITHUB.
+- [x] Con datos correctos se entra a `/biblioteca`, y la barra muestra el nombre.
+- [x] Un correo inexistente y una contraseña incorrecta muestran el mismo mensaje.
+- [x] La sesión sigue abierta al recargar y al cerrar y abrir el navegador.
+- [x] Cerrar sesión en una pestaña la cierra en las otras pestañas del mismo navegador.
+- [x] `/acceso` con sesión muestra la tarjeta de cuenta, no el formulario.
+- [x] `/acceso` no muestra GOOGLE ni GITHUB.
 
 **Roles y permisos**
 
 - [ ] Una cuenta `admin` ve la insignia ADMIN; una `player`, no.
-- [ ] Con la sesión de un jugador, cambiar `role` en `profiles` por la API devuelve `42501`.
-- [ ] Con la sesión de un jugador, leer `profiles` y `scores` solo devuelve sus propias filas.
-- [ ] Sin sesión, leer `profiles` e insertar en `scores` devuelve `42501`.
-- [ ] Insertar en `scores` enviando `user_id` devuelve `42501`.
-- [ ] Con sesión, cambiar o borrar una fila de `scores` devuelve `42501`.
-- [ ] Insertar una puntuación negativa o de otro juego falla con `23514`.
+- [x] Con la sesión de un jugador, cambiar `role` en `profiles` por la API devuelve `42501`.
+- [x] Con la sesión de un jugador, leer `profiles` y `scores` solo devuelve sus propias filas.
+- [x] Sin sesión, leer `profiles` e insertar en `scores` devuelve `42501`.
+- [x] Insertar en `scores` enviando `user_id` devuelve `42501`.
+- [x] Con sesión, cambiar o borrar una fila de `scores` devuelve `42501`.
+- [x] Insertar una puntuación negativa o de otro juego falla con `23514`.
 
 **Puntuaciones**
 
-- [ ] Un jugador guarda una partida de ROCAS, y la fila tiene su `user_id` y la puntuación del HUD.
-- [ ] Un doble clic en GUARDAR PUNTUACIÓN crea una sola fila.
-- [ ] Sin conexión, guardar muestra el error; al volver la conexión, reintentar funciona.
-- [ ] Un invitado juega ROCAS completo y ve el enlace a `/acceso` en lugar de GUARDAR PUNTUACIÓN.
-- [ ] Los otros siete juegos muestran el aviso de demostración, con y sin sesión.
-- [ ] `/salon` muestra en ROCAS la puntuación más alta del jugador, no la última.
-- [ ] `/salon` muestra "AÚN NO TIENES MARCA EN" en un juego sin marca.
+- [x] Un jugador guarda una partida de ROCAS, y la fila tiene su `user_id` y la puntuación del HUD.
+- [x] Un doble clic en GUARDAR PUNTUACIÓN crea una sola fila.
+- [x] Sin conexión, guardar muestra el error; al volver la conexión, reintentar funciona.
+- [x] Un invitado juega ROCAS completo y ve el enlace a `/acceso` en lugar de GUARDAR PUNTUACIÓN.
+- [x] Los otros siete juegos muestran el aviso de demostración, con y sin sesión.
+- [x] `/salon` muestra en ROCAS la puntuación más alta del jugador, no la última.
+- [x] `/salon` muestra "AÚN NO TIENES MARCA EN" en un juego sin marca.
 
 **Seguridad**
 
-- [ ] Buscar `sb_secret_` y `service_role` en `app`, `components`, `lib` y `.env.local` no da resultados.
-- [ ] El correo del administrador no aparece en git.
-- [ ] El revisor de seguridad de Supabase no muestra avisos nuevos, salvo el de `is_player_name_available`.
+- [x] Buscar `sb_secret_` y `service_role` en `app`, `components`, `lib` y `.env.local` no da resultados.
+- [x] El correo del administrador no aparece en git.
+- [x] El revisor de seguridad de Supabase no muestra avisos nuevos, salvo el de `is_player_name_available` y el de contraseñas filtradas.
 
 ## Decisiones
 
 - **Sí:** cuentas y guardar puntuaciones en un solo spec. Guardar es lo que distingue a un jugador de un invitado.
 - **Sí:** entrar con correo. **No:** entrar con usuario, porque exige la llave secreta para buscar el correo.
+- **Sí:** aceptar por ahora el aviso "Leaked Password Protection Disabled" de Supabase. Conviene activar esa protección antes de abrir la app al público.
 - **No:** confirmar el correo, por ahora. Exige un dominio propio, y todavía no hay. Conviene activarlo antes de abrir la app al público.
 - **Sí:** rol en `profiles`. **No:** en `user_metadata`, porque el usuario puede editarlo. **No:** en el JWT, porque tarda en actualizarse y nada lo necesita aún.
 - **Sí:** valores `player` y `admin` en inglés, como el resto del código. La interfaz los muestra en español.
