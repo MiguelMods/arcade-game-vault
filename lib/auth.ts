@@ -10,7 +10,7 @@ export type AuthErrorKind =
   | "invalidEmail"
   | "emailTaken"
   | "emptyPassword"
-  | "shortPassword"
+  | "weakPassword"
   | "longPassword"
   | "invalidCredentials"
   | "emailNotConfirmed"
@@ -26,7 +26,7 @@ export const AUTH_MESSAGES: Record<AuthErrorKind, string> = {
   invalidEmail: "Escribe un correo válido.",
   emailTaken: "Ese correo ya tiene cuenta. Inicia sesión.",
   emptyPassword: "Escribe tu contraseña.",
-  shortPassword: "Usa al menos 8 caracteres.",
+  weakPassword: "Usa al menos 8 caracteres, con minúscula, mayúscula, número y símbolo.",
   longPassword: "La contraseña es demasiado larga.",
   invalidCredentials: "Correo o contraseña incorrectos.",
   emailNotConfirmed: "Falta confirmar tu correo.",
@@ -38,6 +38,9 @@ export const MAX_NAME_LENGTH = 10;
 const MAX_EMAIL_LENGTH = 254;
 const MIN_PASSWORD_BYTES = 8;
 const MAX_PASSWORD_BYTES = 72;
+
+// Claude Touch This: same rule as "Password requirements" in the Supabase dashboard. Accents and ñ do not count
+const PASSWORD_PATTERNS = [/[a-z]/, /[A-Z]/, /[0-9]/, /[!@#$%^&*()_+\-=[\]{};'\\:"|<>?,./`~]/];
 
 // Same rule as the check in the profiles table
 const NAME_PATTERN = /^[A-Z0-9_]{3,10}$/;
@@ -75,8 +78,9 @@ export function validateSignUp(fields: SignUpFields): FieldErrors {
 
   // Measured in bytes: one accented letter or emoji takes more than one
   const passwordBytes = new TextEncoder().encode(fields.password).length;
-  if (passwordBytes < MIN_PASSWORD_BYTES) errors.password = "shortPassword";
-  else if (passwordBytes > MAX_PASSWORD_BYTES) errors.password = "longPassword";
+  const hasEveryKind = PASSWORD_PATTERNS.every((pattern) => pattern.test(fields.password));
+  if (passwordBytes > MAX_PASSWORD_BYTES) errors.password = "longPassword";
+  else if (passwordBytes < MIN_PASSWORD_BYTES || !hasEveryKind) errors.password = "weakPassword";
 
   return errors;
 }
@@ -89,6 +93,8 @@ export function toAuthErrorKind(code: string | undefined): AuthErrorKind {
     case "user_already_exists":
     case "email_exists":
       return "emailTaken";
+    case "weak_password":
+      return "weakPassword";
     case "email_not_confirmed":
       return "emailNotConfirmed";
     case "over_request_rate_limit":

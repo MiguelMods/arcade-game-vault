@@ -87,6 +87,7 @@ export function AuthForm({ initialTab }: { initialTab: AuthTab }) {
     setIsSending(false);
     if (error === "nameTaken") showFieldErrors({ playerName: error }, formElement);
     else if (error === "emailTaken") showFieldErrors({ email: error }, formElement);
+    else if (error === "weakPassword") showFieldErrors({ password: error }, formElement);
     else setFormError(error);
   };
 

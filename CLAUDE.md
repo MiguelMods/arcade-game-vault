@@ -51,7 +51,7 @@ Every screen of both prototypes is ported, visuals only (`specs/01-mvp-pantallas
 
 - Roles are `player` and `admin`, in `profiles.role`. Every new account is a `player`, and the app cannot change a role. The only difference today is the ADMIN badge. Permissions live in the database (RLS and grants), not in the UI.
 - A trigger on `auth.users` creates the profile from the `player_name` sent at sign up. Create accounts only from `/acceso`: one created in the dashboard fails, because it has no `player_name`.
-- In the Supabase dashboard, **Confirm email** must be off and the minimum password length is 8. There is no email confirmation because there is no domain to send from yet; turn it on before opening the app to the public, and build its screens again.
+- In the Supabase dashboard, **Confirm email** must be off and passwords need at least 8 characters with a lowercase letter, an uppercase letter, a digit and a symbol. `lib/auth.ts` repeats that rule: change both together. There is no email confirmation because there is no domain to send from yet; turn it on before opening the app to the public, and build its screens again.
 - There is no `proxy.ts`: no server screen reads the session, and the browser client refreshes it. Add it with the first server page that needs a session.
 
 ### Database rules

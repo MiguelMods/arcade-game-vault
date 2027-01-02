@@ -1,6 +1,6 @@
 # SPEC 06 — Login real y roles
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 04, SPEC 05
 > **Fecha:** 2027-01-01
 > **Objetivo:** Reemplazar el login simulado por cuentas reales de Supabase con rol de jugador o administrador, donde solo quien tiene cuenta guarda sus puntuaciones.
@@ -158,7 +158,7 @@ Archivos:
 Convenciones:
 
 - Nombre: de 3 a 10 caracteres, `A-Z`, `0-9` y `_`. El formulario lo pasa a mayúsculas. Es único y no cambia.
-- Contraseña: de 8 a 72 bytes.
+- Contraseña: de 8 a 72 bytes, con minúscula, mayúscula, número y símbolo. El panel de Supabase exige la misma regla.
 - Registro, acceso y puntuaciones usan el cliente de navegador de `lib/supabase/client.ts`. Este spec no usa el de servidor.
 - Si la sesión existe pero el perfil no se puede leer, el nombre sale de los metadatos y el rol es `player`.
 - **Confirm email** está apagado en el panel de Supabase. Si se enciende, el registro muestra "Falta confirmar tu correo."
@@ -209,7 +209,7 @@ Convenciones:
 
 Antes de escribir código, leer `guides/preserving-ui-state.md` y `api-reference/file-conventions/route.md` en `node_modules/next/dist/docs/app/`, y la guía de Supabase sobre Next.js. Invocar `frontend-design` antes de los pasos 6 a 9.
 
-1. **Panel (lo hace el usuario).** En Supabase, apagar **Confirm email** y poner la contraseña mínima en 8. Prueba: el panel conserva los dos ajustes.
+1. **Panel (lo hace el usuario).** En Supabase, apagar **Confirm email**, poner la contraseña mínima en 8 y exigir minúscula, mayúscula, número y símbolo. Prueba: el panel conserva los tres ajustes.
 2. **Perfiles.** Crear la primera migración con el SQL de este spec. Revisar con `--dry-run`, pedir el visto bueno del usuario y aplicar con `npx supabase db push --remote`. Prueba: `profiles` aparece con RLS activo, y la app sigue igual.
 3. **Puntuaciones.** Lo mismo con la segunda migración. Después, generar los tipos. Prueba: el chequeo de tipos pasa y `database.types.ts` contiene `profiles` y `scores`.
 4. **Validación.** Crear `lib/auth.ts`. Prueba: el chequeo de tipos pasa.
@@ -243,7 +243,7 @@ Antes de escribir código, leer `guides/preserving-ui-state.md` y `api-reference
 - [x] Un registro válido abre `/biblioteca` con sesión, sin enviar correo.
 - [x] La cuenta nueva tiene rol `player`, aunque el registro envíe `role: "admin"` en los metadatos.
 - [x] Un nombre ya usado muestra "Ese nombre ya está en uso.", también escrito en minúsculas.
-- [x] Un nombre de 2 caracteres, un correo inválido o una contraseña de 7 caracteres no envían nada.
+- [x] Un nombre de 2 caracteres, un correo inválido, una contraseña de 7 caracteres o una sin símbolo no envían nada.
 - [x] Registrar un correo que ya tiene cuenta muestra "Ese correo ya tiene cuenta. Inicia sesión."
 
 **Sesión**
@@ -257,7 +257,7 @@ Antes de escribir código, leer `guides/preserving-ui-state.md` y `api-reference
 
 **Roles y permisos**
 
-- [ ] Una cuenta `admin` ve la insignia ADMIN; una `player`, no.
+- [x] Una cuenta `admin` ve la insignia ADMIN; una `player`, no.
 - [x] Con la sesión de un jugador, cambiar `role` en `profiles` por la API devuelve `42501`.
 - [x] Con la sesión de un jugador, leer `profiles` y `scores` solo devuelve sus propias filas.
 - [x] Sin sesión, leer `profiles` e insertar en `scores` devuelve `42501`.
@@ -286,6 +286,7 @@ Antes de escribir código, leer `guides/preserving-ui-state.md` y `api-reference
 - **Sí:** cuentas y guardar puntuaciones en un solo spec. Guardar es lo que distingue a un jugador de un invitado.
 - **Sí:** entrar con correo. **No:** entrar con usuario, porque exige la llave secreta para buscar el correo.
 - **Sí:** aceptar por ahora el aviso "Leaked Password Protection Disabled" de Supabase. Conviene activar esa protección antes de abrir la app al público.
+- **Sí:** contraseña con minúscula, mayúscula, número y símbolo, como recomienda Supabase. La app lo explica antes de enviar.
 - **No:** confirmar el correo, por ahora. Exige un dominio propio, y todavía no hay. Conviene activarlo antes de abrir la app al público.
 - **Sí:** rol en `profiles`. **No:** en `user_metadata`, porque el usuario puede editarlo. **No:** en el JWT, porque tarda en actualizarse y nada lo necesita aún.
 - **Sí:** valores `player` y `admin` en inglés, como el resto del código. La interfaz los muestra en español.
